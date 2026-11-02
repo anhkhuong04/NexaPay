@@ -1,3 +1,4 @@
+import { HistoryExportButton } from "./HistoryExportButton";
 import { useEffect, useState } from "react";
 import {
   Button,
@@ -577,6 +578,11 @@ export function HistoryPage() {
         </div>
         <Button onClick={() => void list.refetch()}>Tải lại</Button>
       </div>
+      <HistoryExportButton
+        actor={session.userId}
+        path="/history/export.csv"
+        filter={{ ...filter }}
+      />
       <form className="card history-filters" onSubmit={apply}>
         <Field label="Từ ngày (UTC)">
           <Input

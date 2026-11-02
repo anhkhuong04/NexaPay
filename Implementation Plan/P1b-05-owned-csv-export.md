@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** PLANNED / NOT IMPLEMENTED.
+**Trạng thái:** IMPLEMENTED LOCALLY — owned CSV/list filters/snapshot boundaries/UI verified; full release06 regression pending.
 
 **Goal:** Individual/Merchant tải lịch sử CSV với filters tương ứng, tối đa10000 dòng và chống spreadsheet formula injection.
 
@@ -58,3 +58,11 @@ Master constraints. Max10000 data rows không tính header; 10001→explicit err
 
 - [ ] FR-Q01 đạt cho Individual và Merchant, same filters/timezone, 10000/10001 boundary, privacy/formula/snapshot assertions đạt.
 - [ ] Không generic admin export/PDF/async report jobs; readiness06 sẽ chạy cross-slice regression và xác nhận packaged download.
+
+## Execution evidence — 03/11/2026
+
+- CSV encoder/API RED5→GREEN33 with payment/refund/architecture regressions. Formula-prefix checks cover whitespace/control/NBSP before =,+,-,@, quotes/multiline/Unicode and canonical money strings.
+- Read budget regression RED10001-vs10100→GREEN9 by bounding the final page to the remaining10001-row budget. Export reuses existing owned keyset list queries inside one read-only REPEATABLE READ transaction, including encode before headers; no duplicated ownership SQL.
+- Real PostgreSQL fixture uses **10001 valid application SELF_TRANSFER rejections**, no balance seeds or manual money records. Snapshot+budget+architecture verify **6/6 passed**, no skips; exactly10000 data rows200,10001→422 JSON/no attachment, balances unchanged/reconciliation0. Concurrent profile rename after first page cannot mix names in the same export; a later request sees the new name.
+- UI RED2→GREEN3, lint/build passed, including error JSON and late actor replacement causing no download. Same date filters added to merchant list and export; personal type remains direction. Actual browser CSV downloads **2/2 desktop/mobile passed** for personal/merchant payments/refunds, safe formula fields, exact refund amounts, applied filters/header-only empty file and unrelated404.320px screenshot visually inspected; axe zero findings on the tested export page.
+- Backend milestone98ef522. Full suites/restart/retained migration evidence remains06; no public deployment claim.

@@ -139,9 +139,14 @@ export const paymentApi = {
       { amount: body.amount, currency: body.currency },
       true,
     ),
-  payments: (merchant: string, cursor?: string, signal?: AbortSignal) =>
+  payments: (
+    merchant: string,
+    cursor?: string,
+    signal?: AbortSignal,
+    range: { from: string; to: string } = { from: "", to: "" },
+  ) =>
     request<PaymentPage<Payment>>(
-      `/merchants/${merchant}/payments?${new URLSearchParams({ limit: "20", ...(cursor ? { cursor } : {}) })}`,
+      `/merchants/${merchant}/payments?${new URLSearchParams({ limit: "20", ...(cursor ? { cursor } : {}), ...(range.from ? { from: range.from } : {}), ...(range.to ? { to: range.to } : {}) })}`,
       { signal },
     ),
   summary: (merchant: string, signal?: AbortSignal) =>

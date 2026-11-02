@@ -1,3 +1,5 @@
+import { HistoryExportButton } from "./HistoryExportButton";
+import { DateRangeFilter } from "./DateRangeFilter";
 import { useEffect, useState } from "react";
 import {
   Button,
@@ -658,6 +660,7 @@ function PaymentList({
   session: Session;
   merchant: string;
 }) {
+  const [range, setRange] = useState({ from: "", to: "" });
   const list = useInfiniteQuery({
     queryKey: [
       "merchant-payments",
@@ -665,9 +668,10 @@ function PaymentList({
       "business",
       merchant,
       "list",
+      range,
     ],
     queryFn: ({ pageParam, signal }) =>
-      paymentApi.payments(merchant, pageParam, signal),
+      paymentApi.payments(merchant, pageParam, signal, range),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.nextCursor ?? undefined,
     refetchInterval: 10000,
@@ -675,6 +679,12 @@ function PaymentList({
   return (
     <>
       <Heading title="Thanh toán đã nhận" />
+      <DateRangeFilter apply={setRange} />
+      <HistoryExportButton
+        actor={session.userId}
+        path={`/merchants/${merchant}/payments/export.csv`}
+        filter={{ ...range }}
+      />
       {list.isPending ? (
         <Loading />
       ) : list.isError ? (

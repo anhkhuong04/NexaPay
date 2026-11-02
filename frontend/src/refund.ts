@@ -35,9 +35,10 @@ export const refundApi = {
     cursor?: string,
     signal?: AbortSignal,
     paymentId?: string,
+    range: { from: string; to: string } = { from: "", to: "" },
   ) =>
     request<PaymentPage<Refund>>(
-      `/merchants/${merchant}/refunds?${new URLSearchParams({ limit: "20", ...(status ? { status } : {}), ...(cursor ? { cursor } : {}), ...(paymentId ? { paymentId } : {}) })}`,
+      `/merchants/${merchant}/refunds?${new URLSearchParams({ limit: "20", ...(status ? { status } : {}), ...(cursor ? { cursor } : {}), ...(paymentId ? { paymentId } : {}), ...(range.from ? { from: range.from } : {}), ...(range.to ? { to: range.to } : {}) })}`,
       { signal },
     ),
   detail: (merchant: string, id: string, signal?: AbortSignal) =>

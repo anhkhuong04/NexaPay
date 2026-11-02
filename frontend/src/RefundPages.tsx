@@ -1,3 +1,5 @@
+import { HistoryExportButton } from "./HistoryExportButton";
+import { DateRangeFilter } from "./DateRangeFilter";
 import { useEffect, useState } from "react";
 import {
   Button,
@@ -513,6 +515,8 @@ function RefundList({
   merchant: Merchant;
 }) {
   const [status, setStatus] = useState("");
+  const [range, setRange] = useState({ from: "", to: "" });
+  const [paymentId, setPaymentId] = useState("");
   const list = useInfiniteQuery({
     queryKey: [
       "refunds",
@@ -521,15 +525,37 @@ function RefundList({
       merchant.id,
       "list",
       status,
+      range,
+      paymentId,
     ],
     queryFn: ({ pageParam, signal }) =>
-      refundApi.list(merchant.id, status, pageParam, signal),
+      refundApi.list(
+        merchant.id,
+        status,
+        pageParam,
+        signal,
+        paymentId || undefined,
+        range,
+      ),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.nextCursor ?? undefined,
     refetchInterval: 15000,
   });
   return (
     <>
+      <DateRangeFilter apply={setRange} />
+      <HistoryExportButton
+        actor={session.userId}
+        path={`/merchants/${merchant.id}/refunds/export.csv`}
+        filter={{ status, paymentId, ...range }}
+      />
+      <Field label="Payment ID">
+        <Input
+          value={paymentId}
+          onChange={(_, d) => setPaymentId(d.value)}
+          maxLength={36}
+        />
+      </Field>
       <Field label="Trạng thái hoàn tiền">
         <Select value={status} onChange={(_, d) => setStatus(d.value)}>
           <option value="">Tất cả</option>
