@@ -53,6 +53,7 @@ function DeliveryView({
   scope: DeliveryScope;
   id?: string;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
   const [status, setStatus] = useState("");
   const [channel, setChannel] = useState("");
   const key = scope.console
@@ -92,7 +93,9 @@ function DeliveryView({
           <span className="eyebrow">
             {scope.console ? "CONSOLE" : "DOANH NGHIỆP"}
           </span>
-          <h1>{id ? "Chi tiết delivery" : "Theo dõi delivery"}</h1>
+          <h1 ref={heading} tabIndex={-1}>
+            {id ? "Chi tiết delivery" : "Theo dõi delivery"}
+          </h1>
           <p>Trạng thái gửi thông báo độc lập với kết quả giao dịch.</p>
         </div>
         {id && <Link to={base}>Danh sách delivery</Link>}
@@ -144,8 +147,12 @@ function DeliveryView({
                   </Link>
                 </p>
               ) : null}
-              {scope.console && detail.data.status === "FAILED" && (
-                <RetryDelivery actor={actor} delivery={detail.data} />
+              {scope.console && (
+                <RetryDelivery
+                  actor={actor}
+                  delivery={detail.data}
+                  focusAfter={() => heading.current?.focus()}
+                />
               )}
             </section>
           )}
@@ -275,18 +282,21 @@ function DeliveryView({
 function RetryDelivery({
   actor,
   delivery,
+  focusAfter,
 }: {
   actor: string;
   delivery: Delivery;
+  focusAfter: () => void;
 }) {
   const client = useQueryClient();
   const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const [reviewCycle, setReviewCycle] = useState<number | null>(null);
+  const open = reviewCycle === delivery.cycle && delivery.status === "FAILED";
   const [reason, setReason] = useState("");
   const retry = useMutation({
     mutationFn: (why: string) => deliveryApi.retry(delivery.id, why),
     onSuccess: () => {
-      setOpen(false);
+      setReviewCycle(null);
       void client.invalidateQueries({
         queryKey: ["console", actor, "deliveries"],
       });
@@ -302,12 +312,16 @@ function RetryDelivery({
       open={open}
       surfaceMotion={{
         onMotionFinish: (_, d) => {
-          if (d.direction === "exit" && !open) trigger.current?.focus();
+          if (d.direction === "exit" && !open) {
+            if (delivery.status === "FAILED" && trigger.current?.isConnected)
+              trigger.current.focus();
+            else focusAfter();
+          }
         },
       }}
       onOpenChange={(_, d) => {
         if (retry.isPending) return;
-        setOpen(d.open);
+        setReviewCycle(d.open ? delivery.cycle : null);
         if (d.open) {
           setReason("");
           retry.reset();
@@ -315,7 +329,13 @@ function RetryDelivery({
       }}
     >
       <DialogTrigger disableButtonEnhancement>
-        <Button ref={trigger}>Gửi lại delivery</Button>
+        <Button
+          ref={trigger}
+          disabled={delivery.status !== "FAILED"}
+          style={delivery.status !== "FAILED" ? { display: "none" } : undefined}
+        >
+          Gửi lại delivery
+        </Button>
       </DialogTrigger>
       <DialogSurface>
         <DialogBody>

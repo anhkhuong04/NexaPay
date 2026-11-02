@@ -11,7 +11,12 @@ export const exportApi = {
       signal,
     });
     if (!response.ok) {
-      const body = await response.json().catch(() => ({}));
+      const raw: unknown = await response.json().catch(() => null);
+      const body = (raw !== null && typeof raw === "object" ? raw : {}) as {
+        code?: string;
+        message?: string;
+        correlationId?: string;
+      };
       throw new ApiError(
         response.status,
         body.code ?? "EXPORT_FAILED",
