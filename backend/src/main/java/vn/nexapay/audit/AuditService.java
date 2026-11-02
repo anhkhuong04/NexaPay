@@ -9,10 +9,34 @@ import org.springframework.transaction.annotation.*;
 public class AuditService {
   private final AuditRepository repository;
   private final Clock clock;
+  private final org.springframework.jdbc.core.JdbcTemplate db;
 
-  public AuditService(AuditRepository repository, Clock clock) {
+  public AuditService(
+      AuditRepository repository, Clock clock, org.springframework.jdbc.core.JdbcTemplate db) {
     this.repository = repository;
     this.clock = clock;
+    this.db = db;
+  }
+
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void sensitive(
+      UUID actor,
+      String action,
+      UUID resource,
+      String reason,
+      String before,
+      String after,
+      String correlation) {
+    db.update(
+        "INSERT INTO audit_events(id,actor_id,action,resource_id,outcome,correlation_id,reason,before_state,after_state,occurred_at) VALUES(?,?,?,?,'SUCCEEDED',?,?,?,?,clock_timestamp())",
+        UUID.randomUUID(),
+        actor,
+        action,
+        resource,
+        correlation,
+        reason,
+        before,
+        after);
   }
 
   @Transactional(propagation = Propagation.MANDATORY)
