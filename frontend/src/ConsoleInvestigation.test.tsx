@@ -117,3 +117,35 @@ it("journal displays signed debit and credit without treating a debit as invalid
   setup("/console/transactions/PAYMENT/attempt");
   expect(await screen.findByText(/−10.000 ₫/)).toBeVisible();
 });
+
+it("audit displays the persisted query scope without inventing missing metadata", async () => {
+  vi.spyOn(investigationApi, "audit").mockResolvedValue({
+    items: [
+      {
+        id: "access",
+        actorId: "operator",
+        actorKind: "USER",
+        operatorRef: null,
+        action: "CONSOLE_TRANSACTIONS_QUERIED",
+        resourceId: "account-a",
+        outcome: "SUCCEEDED",
+        occurredAt: "2026-11-03T00:00:00Z",
+        correlationId: "request",
+        reason: null,
+        beforeState: null,
+        afterState: null,
+        queryScope: {
+          accountId: "account-a",
+          status: "FAILED",
+          cursorProvided: false,
+          limit: 20,
+        },
+      },
+    ],
+    nextCursor: null,
+  });
+  setup("/console/audit");
+  expect(await screen.findByText("accountId: account-a")).toBeVisible();
+  expect(screen.getByText("status: FAILED")).toBeVisible();
+  expect(screen.getByText("cursorProvided: false")).toBeVisible();
+});

@@ -85,7 +85,7 @@ class P1bMigrationIntegrationTest {
             "audit_events")) {
       String value =
           table.equals("audit_events")
-              ? "(to_jsonb(t)-ARRAY['actor_kind','reason','before_state','after_state','operator_ref'])"
+              ? "(to_jsonb(t)-ARRAY['actor_kind','reason','before_state','after_state','operator_ref','query_scope'])"
               : "to_jsonb(t)";
       result.put(
           table,

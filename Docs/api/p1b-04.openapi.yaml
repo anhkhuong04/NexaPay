@@ -382,6 +382,7 @@ components:
       - reason
       - beforeState
       - afterState
+      - queryScope
       properties:
         id: *id006
         actorId: *id007
@@ -411,6 +412,28 @@ components:
           type:
           - string
           - 'null'
+        queryScope:
+          type: [object, 'null']
+          description: Immutable allowlisted query shape (V10); NULL for older/non-query audits. Omitted optional filters mean no filter. Canonical UTC bounds, IDs, enums, limit/cursor presence only; no raw name/cursor/results. Serialized object max2048 characters.
+          maxProperties: 12
+          additionalProperties: false
+          properties:
+            accountId: {type: string, format: uuid}
+            transactionId: {type: string, format: uuid}
+            actorId: {type: string, format: uuid}
+            resourceId: {type: string, format: uuid}
+            searchId: {type: string, format: uuid}
+            from: {type: string, format: date-time}
+            to: {type: string, format: date-time}
+            operationType: {type: string, enum: [FUNDING, TRANSFER, PAYMENT, REFUND]}
+            status: {type: string, enum: [ACTIVE, DISABLED, LOCKED, SUCCEEDED, FAILED, READY, LEASED, RETRY, COMPLETED, DELIVERED]}
+            walletStatus: {type: string, enum: [ACTIVE, LOCKED]}
+            channel: {type: string, enum: [IN_APP, WEBHOOK]}
+            action: {type: string, pattern: '^[A-Z_]{1,64}$'}
+            searchKind: {type: string, enum: [NONE, ID, NAME]}
+            deliveryScope: {type: string, enum: [GLOBAL_CURRENT]}
+            limit: {type: integer, minimum: 1, maximum: 100}
+            cursorProvided: {type: boolean}
     TransactionPage:
       type: object
       additionalProperties: false

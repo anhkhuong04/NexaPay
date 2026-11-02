@@ -86,7 +86,19 @@ public class ConsoleUsers {
       var last = items.getLast();
       next = PageWindow.encode(last.createdAt(), last.id());
     }
-    audit.record(actor, "CONSOLE_USERS_QUERIED", actor, correlation);
+    var scope = new LinkedHashMap<String, Object>();
+    UUID searchId =
+        q.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+            ? UUID.fromString(q)
+            : null;
+    scope.put("searchKind", q.isEmpty() ? "NONE" : searchId == null ? "NAME" : "ID");
+    scope.put("searchId", searchId);
+    scope.put("status", state);
+    scope.put("walletStatus", ws);
+    scope.put("limit", limit);
+    scope.put("cursorProvided", cursor != null);
+    audit.query(
+        actor, "CONSOLE_USERS_QUERIED", searchId == null ? actor : searchId, scope, correlation);
     return new Page(items, next);
   }
 

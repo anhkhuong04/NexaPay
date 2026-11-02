@@ -165,10 +165,20 @@ public class InvestigationService {
                   (last.createdAt() + "|" + last.operationId() + "|" + last.operationType())
                       .getBytes(StandardCharsets.UTF_8));
     }
-    audit.record(
+    var scope = new LinkedHashMap<String, Object>();
+    scope.put("operationType", t);
+    scope.put("status", s);
+    scope.put("accountId", account);
+    scope.put("transactionId", transaction);
+    scope.put("from", range.from());
+    scope.put("to", range.to());
+    scope.put("limit", limit);
+    scope.put("cursorProvided", cursor != null);
+    audit.query(
         actor,
         "CONSOLE_TRANSACTIONS_QUERIED",
-        transaction == null ? actor : transaction,
+        transaction != null ? transaction : account != null ? account : actor,
+        scope,
         correlation);
     return new Page(items, next);
   }
@@ -248,7 +258,12 @@ public class InvestigationService {
     var delivery =
         db.queryForMap(
             "SELECT count(*) FILTER(WHERE status IN ('READY','LEASED','RETRY')) AS backlog,count(*) FILTER(WHERE status='FAILED') AS failed FROM outbox_dispatches");
-    audit.record(actor, "CONSOLE_OVERVIEW_VIEWED", actor, correlation);
+    audit.query(
+        actor,
+        "CONSOLE_OVERVIEW_VIEWED",
+        actor,
+        Map.of("from", r.from(), "to", r.to(), "deliveryScope", "GLOBAL_CURRENT"),
+        correlation);
     return new Overview(
         r.from(),
         r.to(),
@@ -275,7 +290,17 @@ public class InvestigationService {
       String correlation) {
     access.requireCurrentAdmin(actor);
     var result = audits.list(auditActor, action, resource, from, to, limit, cursor);
-    audit.record(actor, "CONSOLE_AUDIT_QUERIED", resource == null ? actor : resource, correlation);
+    var range = TimeWindow.parse(from, to);
+    var scope = new LinkedHashMap<String, Object>();
+    scope.put("actorId", auditActor);
+    scope.put("action", action);
+    scope.put("resourceId", resource);
+    scope.put("from", range.from());
+    scope.put("to", range.to());
+    scope.put("limit", limit);
+    scope.put("cursorProvided", cursor != null);
+    audit.query(
+        actor, "CONSOLE_AUDIT_QUERIED", resource == null ? actor : resource, scope, correlation);
     return result;
   }
 

@@ -330,6 +330,17 @@ function InvestigationView({
                             <p>
                               Resource: <code>{a.resourceId}</code>
                             </p>
+                            {a.queryScope && (
+                              <div aria-label="Phạm vi truy vấn">
+                                {Object.entries(a.queryScope).map(
+                                  ([key, value]) => (
+                                    <p
+                                      key={key}
+                                    >{`${key}: ${String(value)}`}</p>
+                                  ),
+                                )}
+                              </div>
+                            )}
                             {a.reason && <p>Lý do: {a.reason}</p>}
                             {(a.beforeState || a.afterState) && (
                               <p>

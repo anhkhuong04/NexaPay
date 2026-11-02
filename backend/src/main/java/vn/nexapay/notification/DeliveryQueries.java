@@ -118,7 +118,13 @@ public class DeliveryQueries {
         rows.size() > limit
             ? PageWindow.encode(items.getLast().occurredAt(), items.getLast().id())
             : null;
-    if (merchant == null) audit.record(actor, "CONSOLE_DELIVERIES_QUERIED", actor, correlation);
+    if (merchant == null)
+      audit.query(
+          actor,
+          "CONSOLE_DELIVERIES_QUERIED",
+          actor,
+          Map.of("status", s, "channel", c, "limit", limit, "cursorProvided", cursor != null),
+          correlation);
     return new Page(items, next);
   }
 
@@ -197,7 +203,13 @@ public class DeliveryQueries {
               .encodeToString(
                   (last.cycle() + "|" + last.attempt()).getBytes(StandardCharsets.UTF_8));
     }
-    if (merchant == null) audit.record(actor, "CONSOLE_DELIVERY_ATTEMPTS_VIEWED", id, correlation);
+    if (merchant == null)
+      audit.query(
+          actor,
+          "CONSOLE_DELIVERY_ATTEMPTS_VIEWED",
+          id,
+          Map.of("limit", limit, "cursorProvided", cursor != null),
+          correlation);
     return new Attempts(items, next);
   }
 }

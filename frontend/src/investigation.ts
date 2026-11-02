@@ -41,6 +41,7 @@ export interface AuditItem {
   reason: string | null;
   beforeState: string | null;
   afterState: string | null;
+  queryScope: Record<string, string | number | boolean> | null;
 }
 export interface Overview {
   from: string;

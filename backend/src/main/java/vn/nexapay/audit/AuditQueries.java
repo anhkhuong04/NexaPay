@@ -11,9 +11,11 @@ import vn.nexapay.shared.*;
 @Service
 public class AuditQueries {
   private final JdbcTemplate db;
+  private final com.fasterxml.jackson.databind.ObjectMapper json;
 
-  public AuditQueries(JdbcTemplate db) {
+  public AuditQueries(JdbcTemplate db, com.fasterxml.jackson.databind.ObjectMapper json) {
     this.db = db;
+    this.json = json;
   }
 
   public record Item(
@@ -28,7 +30,17 @@ public class AuditQueries {
       String correlationId,
       String reason,
       String beforeState,
-      String afterState) {}
+      String afterState,
+      com.fasterxml.jackson.databind.JsonNode queryScope) {}
+
+  private com.fasterxml.jackson.databind.JsonNode scope(String value) {
+    if (value == null) return null;
+    try {
+      return json.readTree(value);
+    } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+      throw new IllegalStateException("Invalid stored audit scope", e);
+    }
+  }
 
   public record Page(List<Item> items, String nextCursor) {}
 
@@ -57,7 +69,8 @@ public class AuditQueries {
                     r.getString("correlation_id"),
                     r.getString("reason"),
                     r.getString("before_state"),
-                    r.getString("after_state")),
+                    r.getString("after_state"),
+                    scope(r.getString("query_scope"))),
             actor,
             actor,
             a,
