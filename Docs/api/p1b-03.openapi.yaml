@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info: {title: NexaPay P1b Webhook Receiver, version: 1.0.0}
+servers: [{url: /api/v1}]
+paths:
+  /demo-webhooks/events:
+    post:
+      operationId: receiveSignedDemoWebhook
+      description: Exact machine endpoint only. HMAC-SHA256 over timestamp dot raw UTF8 payload; tolerance300s; schema/event details in p1b-webhook-events.md. No browser session or money execution.
+      security: [{hmac: []}]
+      parameters:
+        - {in: header, name: X-NexaPay-Event-Id, required: true, schema: {type: string, format: uuid}}
+        - {in: header, name: X-NexaPay-Timestamp, required: true, schema: {type: string, pattern: '^[0-9]{1,19}$'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, type, aggregateType, aggregateId, aggregateVersion, occurredAt, schemaVersion, data]
+              properties:
+                id: {type: string, format: uuid}
+                type: {type: string, enum: [payment.succeeded, refund.succeeded]}
+                aggregateType: {type: string, const: PAYMENT}
+                aggregateId: {type: string, format: uuid}
+                aggregateVersion: {type: integer, format: int64, minimum: 1}
+                occurredAt: {type: string, format: date-time}
+                schemaVersion: {type: integer, const: 1}
+                data: {type: object, description: Exact per-type fields documented in p1b-webhook-events.md; money strings, no PII/secret snapshots}
+      responses:
+        '200': {description: Durable receipt or duplicate with identical byte hash}
+        '400': {description: INVALID_WEBHOOK_EVENT}
+        '401': {description: WEBHOOK_AUTH_INVALID; no DB side effects}
+        '409': {description: EVENT_BODY_CONFLICT; original inbox immutable and conflict recorded}
+        '413': {description: WEBHOOK_TOO_LARGE; maximum8192 bytes}
+components:
+  securitySchemes:
+    hmac: {type: apiKey, in: header, name: X-NexaPay-Signature}

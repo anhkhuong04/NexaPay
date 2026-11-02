@@ -84,9 +84,10 @@ public class BusinessEvents {
 
   private void enqueue(UUID event, String consumer) {
     db.update(
-        "INSERT INTO outbox_dispatches(id,event_id,consumer) VALUES(?,?,?)",
+        "INSERT INTO outbox_dispatches(id,event_id,consumer,destination_key) VALUES(?,?,?,?)",
         UUID.randomUUID(),
         event,
-        consumer);
+        consumer,
+        consumer.equals("WEBHOOK") ? "DEMO_MERCHANT" : null);
   }
 }

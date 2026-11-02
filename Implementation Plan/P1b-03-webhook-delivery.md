@@ -4,11 +4,11 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** PLANNED / NOT IMPLEMENTED.
+**Trạng thái:** IN PROGRESS — signed receiver/contract implemented,16 targeted backend tests passed; dispatcher/operator recovery/UI chưa hoàn tất.
 
 **Goal:** Merchant quan sát được delivery, receiver xác thực/dedup, operator phục hồi FAILED delivery mà không tạo thêm payment/refund.
 
-**Architecture:** Consumer outbox tạo webhook delivery atomic; worker gửi HTTP sau claim transaction, lưu attempts/ack bằng lease token. Demo receiver có durable inbox riêng, chỉ xử lý notification/projection, không post money.
+**Architecture:** Producer ghi event và WEBHOOK dispatch atomic; dispatch row là delivery của một receiver demo cố định, worker gửi HTTP sau claim transaction và lưu attempts/ack bằng lease token. Demo receiver có durable inbox riêng, chỉ xử lý notification/projection, không post money.
 
 **Tech Stack:** Existing Java HTTP/crypto/DB stack; không broker/service replacement, secret environment không ở frontend.
 
@@ -66,3 +66,11 @@ Lease30s, HTTP5s, HMAC-SHA256, tolerance5m, 8 attempts baseline; chốt anchor n
 - [ ] PB-02/04/05/06 đạt, cả automatic và manual retry không thêm payment/refund/ledger, internal failed dispatch cũng phục hồi được.
 - [ ] Delivery history/metrics quan sát thật; receiver dedup survive restart; no arbitrary URL/secret leakage; current ADMIN enforcement verified.
 - [ ] 04 tái dùng DeliveryOperations cho retry, không tạo control riêng; P1c bank callback/inbox vẫn ngoài scope.
+
+## Execution ruling — delivery storage
+
+Tái dùng `outbox_dispatches`/`dispatch_attempts` làm authoritative delivery cho receiver demo duy nhất; không thêm hop fan-out và bảng delivery trùng state. WEBHOOK COMPLETED chỉ sau quan sát HTTP2xx và fenced ACK, DTO gọi DELIVERED; IN_APP COMPLETED chỉ xác nhận projection notification. Giữ channel progress riêng, destination key cấu hình, stable event bytes/cycles và audited retry. Thay đổi này giảm một transaction trung gian, không đổi money transaction, HMAC/retry/ownership hoặc baseline D16.
+
+## Receiver evidence — 02/11/2026
+
+V9 migration + signature-first receiver: RED5→GREEN15 (receiver5/outbox4/lease3/architecture3). Schema overflow regression schemaVersion4294967297 produced400-vs200 RED; canConvertToInt validation fixes it. Latest targeted verify **16 passed,0 failed/errors/skips**, including numeric coercion/8192 byte cap. Incoming signed receipt/dedup/conflict log/version projection changes no ledger; exact POST session/CSRF exception only. Runtime V9 applied with webhook disabled; migration immutable from this point. Dispatch/retry/owner Console views remain next tasks; no claim P1b-03 Done.

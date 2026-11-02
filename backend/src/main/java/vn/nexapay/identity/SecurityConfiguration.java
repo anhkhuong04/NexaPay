@@ -51,7 +51,13 @@ public class SecurityConfiguration {
       throws Exception {
     http.securityContext(c -> c.securityContextRepository(context))
         .requestCache(c -> c.requestCache(new NullRequestCache()))
-        .csrf(c -> c.csrfTokenRepository(csrf))
+        .csrf(
+            c ->
+                c.csrfTokenRepository(csrf)
+                    .ignoringRequestMatchers(
+                        request ->
+                            request.getMethod().equals("POST")
+                                && request.getRequestURI().equals("/api/v1/demo-webhooks/events")))
         .authorizeHttpRequests(
             a ->
                 a.requestMatchers(
@@ -61,6 +67,9 @@ public class SecurityConfiguration {
                         "/error")
                     .permitAll()
                     .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/checkout/*")
+                    .permitAll()
+                    .requestMatchers(
+                        org.springframework.http.HttpMethod.POST, "/api/v1/demo-webhooks/events")
                     .permitAll()
                     .requestMatchers("/api/v1/console/**")
                     .access(

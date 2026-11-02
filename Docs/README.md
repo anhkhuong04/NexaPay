@@ -49,7 +49,7 @@ Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sá
 | P1b-00 Operations & Delivery roadmap | [Phân tích, dependencies và PB-01–12 gates](<../Implementation Plan/P1b-00-operations-delivery-roadmap.md>) | PLANNED — toàn phase, chưa implement/verify |
 | P1b-01 Outbox & Notifications | [Slice plan](<../Implementation Plan/P1b-01-outbox-notifications.md>) | IMPLEMENTED local — 97 backend/53 unit/4 E2E; release closure ở06 |
 | P1b-02 Console Access & Wallet Operations | [Slice plan](<../Implementation Plan/P1b-02-console-access-wallet-operations.md>) | IMPLEMENTED local — 110 backend/57 unit/2 Console E2E; closure ở06 |
-| P1b-03 Webhook & Delivery Recovery | [Slice plan](<../Implementation Plan/P1b-03-webhook-delivery.md>) | PLANNED |
+| P1b-03 Webhook & Delivery Recovery | [Slice plan](<../Implementation Plan/P1b-03-webhook-delivery.md>) | IN PROGRESS — signed receiver verified local; dispatcher/recovery/UI tiếp theo |
 | P1b-04 Console Investigation & Audit | [Slice plan](<../Implementation Plan/P1b-04-console-investigation.md>) | PLANNED |
 | P1b-05 Owned CSV Export | [Slice plan](<../Implementation Plan/P1b-05-owned-csv-export.md>) | PLANNED |
 | P1b-06 Release Readiness | [Slice plan](<../Implementation Plan/P1b-06-release-readiness.md>) | PLANNED / NOT RUN |
@@ -63,6 +63,7 @@ Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sá
 - [OpenAPI P1a-01](api/p1a-01.openapi.yaml) và [merchant states](ui/P1a-01-merchant-wireframes.md).
 - [OpenAPI P1a-02](api/p1a-02.openapi.yaml) và [payment/checkout states](ui/P1a-02-payment-wireframes.md).
 - [OpenAPI P1a-03](api/p1a-03.openapi.yaml) và [refund states](ui/P1a-03-refund-wireframes.md).
+- [P1b-01 notifications API](api/p1b-01.openapi.yaml), [P1b-02 Console operations API](api/p1b-02.openapi.yaml), [P1b-03 signed receiver API](api/p1b-03.openapi.yaml) và [webhook events v1](api/p1b-webhook-events.md).
 - [Setup và verification](../README.md): commands thật và giới hạn runtime.
 
 ## Làm việc với agent
