@@ -1,0 +1,74 @@
+openapi: 3.1.0
+info:
+  title: NexaPay P1b-01 Notifications
+  version: 1.0.0
+servers:
+  - url: /api/v1
+security:
+  - session: []
+paths:
+  /notifications:
+    get:
+      operationId: listNotifications
+      parameters:
+        - {in: query, name: workspace, schema: {type: string, enum: [PERSONAL, BUSINESS], default: PERSONAL}}
+        - {in: query, name: merchantId, schema: {type: string, format: uuid}, description: Required for BUSINESS; forbidden for PERSONAL. Server checks OWNER membership.}
+        - {in: query, name: unread, schema: {type: boolean}}
+        - {in: query, name: limit, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+        - {in: query, name: cursor, schema: {type: string, maxLength: 200}}
+      responses:
+        '200':
+          description: Owned audience, newest occurredAt/id first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Notification'}}
+                  nextCursor: {type: [string, 'null']}
+        '400': {description: Invalid filter/cursor}
+        '401': {description: Unauthenticated}
+        '404': {description: Unrelated merchant}
+  /notifications/unread-count:
+    get:
+      operationId: unreadNotificationCount
+      parameters:
+        - {in: query, name: workspace, schema: {type: string, enum: [PERSONAL, BUSINESS], default: PERSONAL}}
+        - {in: query, name: merchantId, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Count in same owned workspace scope
+          content:
+            application/json:
+              schema: {type: object, required: [count], properties: {count: {type: integer, minimum: 0}}}
+        '400': {description: Invalid scope}
+        '401': {description: Unauthenticated}
+        '404': {description: Unrelated merchant}
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      description: Session and CSRF header from auth/csrf required. Idempotent across all audiences of the same owned recipient/event.
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: Read acknowledged}
+        '401': {description: Unauthenticated}
+        '403': {description: Missing/invalid CSRF}
+        '404': {description: Unrelated notification}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: JSESSIONID}
+  schemas:
+    Notification:
+      type: object
+      required: [id, eventId, type, occurredAt, readAt, amount, currency, link]
+      properties:
+        id: {type: string, format: uuid}
+        eventId: {type: string, format: uuid}
+        type: {type: string, enum: [funding.succeeded, transfer.succeeded, payment.succeeded, refund.succeeded]}
+        occurredAt: {type: string, format: date-time}
+        readAt: {type: [string, 'null'], format: date-time}
+        amount: {type: string, pattern: '^[1-9][0-9]*$'}
+        currency: {type: string, const: VND}
+        link: {type: string, description: Server-built local owned detail/list route; never external URL}

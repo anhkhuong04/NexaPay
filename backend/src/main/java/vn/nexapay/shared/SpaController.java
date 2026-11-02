@@ -20,6 +20,8 @@ public class SpaController {
     "/business/onboarding",
     "/business/overview",
     "/business/settings",
+    "/app/notifications",
+    "/business/notifications",
     "/app/overview",
     "/app/profile",
     "/app/add-demo-funds",

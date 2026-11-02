@@ -32,15 +32,17 @@ import vn.nexapay.wallet.WalletService;
 @SpringBootTest(properties = "nexapay.delivery.worker-enabled=false")
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
-@Testcontainers
 abstract class P1bIntegrationSupport {
-  @Container
   static PostgreSQLContainer<?> pg =
       new PostgreSQLContainer<>("postgres:17.7-alpine")
           .withDatabaseName("nexapay")
           .withUsername("nexapay_owner")
           .withPassword("test-owner-only")
           .withInitScript("db/test-roles.sql");
+
+  static {
+    pg.start();
+  }
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry r) {
