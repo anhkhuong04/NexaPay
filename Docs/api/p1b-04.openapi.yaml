@@ -1,0 +1,184 @@
+openapi: 3.1.0
+info:
+  title: NexaPay P1b Console investigation
+  version: 1.0.0
+servers:
+- url: /api/v1
+paths:
+  /console/transactions:
+    get:
+      security:
+      - session: []
+      parameters:
+      - &id002
+        name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+          description: UTC [from,to); absent bounds cover all retained history
+      - &id003
+        name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+          description: UTC [from,to); absent bounds cover all retained history
+      - &id004
+        name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      - &id005
+        name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 240
+      - name: operationType
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - FUNDING
+          - TRANSFER
+          - PAYMENT
+          - REFUND
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - SUCCEEDED
+          - FAILED
+      - name: accountId
+        in: query
+        required: false
+        schema: &id001
+          type: string
+          format: uuid
+      - name: transactionId
+        in: query
+        required: false
+        schema: *id001
+      description: Keyset page of persisted terminal operations; transactionId matches
+        operation/attempt, command, payment or journal IDs. Cursor orders createdAt/id/type
+        descending. No command keys/fingerprints/raw results or PII.
+      responses:
+        '200':
+          description: Authorized query result; access audited in same transaction
+        '400':
+          description: Invalid bounded filter, limit or cursor
+        '401':
+          description: Session required
+        '403':
+          description: Current active ADMIN required
+        '404':
+          description: Transaction not found
+  /console/transactions/{type}/{id}:
+    get:
+      security:
+      - session: []
+      parameters:
+      - name: type
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - FUNDING
+          - TRANSFER
+          - PAYMENT
+          - REFUND
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      description: 'Read-only detail: transaction, journal entries, success event
+        references and latest100 auditIds with moreAudit flag. PAYMENT id accepts
+        attempt ID or capture ID. Rejected attempt has paymentId/journalId null, no
+        invented capture. Follow audit resource query for full history.'
+      responses:
+        '200':
+          description: Authorized query result; access audited in same transaction
+        '400':
+          description: Invalid bounded filter, limit or cursor
+        '401':
+          description: Session required
+        '403':
+          description: Current active ADMIN required
+        '404':
+          description: Transaction not found
+  /console/overview:
+    get:
+      security:
+      - session: []
+      parameters:
+      - *id002
+      - *id003
+      description: Single repeatable-read snapshot; users/wallets created in window,
+        current wallet states within that cohort, money terminal counts in window,
+        current global delivery backlog/failed. No cross-kind volume sums.
+      responses:
+        '200':
+          description: Authorized query result; access audited in same transaction
+        '400':
+          description: Invalid bounded filter, limit or cursor
+        '401':
+          description: Session required
+        '403':
+          description: Current active ADMIN required
+        '404':
+          description: Transaction not found
+  /console/audit:
+    get:
+      security:
+      - session: []
+      parameters:
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - name: actorId
+        in: query
+        required: false
+        schema: *id001
+      - name: resourceId
+        in: query
+        required: false
+        schema: *id001
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[A-Z_]{1,64}$
+      description: Immutable audit page, taken before appending exactly one CONSOLE_AUDIT_QUERIED
+        event. No recursive access writes. SYSTEM actor has null actorId and explicit
+        operatorRef.
+      responses:
+        '200':
+          description: Authorized query result; access audited in same transaction
+        '400':
+          description: Invalid bounded filter, limit or cursor
+        '401':
+          description: Session required
+        '403':
+          description: Current active ADMIN required
+        '404':
+          description: Transaction not found
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
