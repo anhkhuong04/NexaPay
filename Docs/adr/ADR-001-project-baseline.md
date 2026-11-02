@@ -76,3 +76,6 @@ Ngân sách hosting, số giờ/tuần và hạn portfolio là thông tin kế h
 - [Spring Security CSRF](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html), [Password storage](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html).
 - [JavaScript integer precision](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER), [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/).
 - [OWASP SSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html), [Session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+
+
+**2026-11-02:** [ADR-002](ADR-002-p1b-delivery-operations.md) bổ sung chi tiết P1b: các retry mốc trên là delay sau failure trước; internal dispatch cùng lịch, poll1000ms/batch cap25/lease30s. Không có event backfill; tối đa8 attempts/cycle, retry operator giữ event ID/history.

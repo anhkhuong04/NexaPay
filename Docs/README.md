@@ -11,6 +11,7 @@
 | [Context](NexaPay_Context.md) | Mục tiêu portfolio, phạm vi, stack và delivery overview |
 | [PRD](NexaPay_PRD_v0.1.md) | Nguồn yêu cầu sản phẩm FR/BR/US và release gates |
 | [ADR-001](adr/ADR-001-project-baseline.md) | Quyết định đã chốt, lý do, trade-offs và default config |
+| [ADR-002 P1b](adr/ADR-002-p1b-delivery-operations.md) | Chi tiết event/retry, ADMIN/lock, receiver và CSV được chốt cho implementation P1b |
 | [Money Movement & Recovery](NexaPay_MONEY_MOVEMENT_SPEC_v0.2.md) | Account/ledger, atomicity, idempotency/recovery, lock policy, hold/callback và tests |
 | [System Architecture](NexaPay_SYSTEM_ARCHITECTURE_v0.1.md) | Modules, conceptual ERD, deployment, security, API/frontend boundaries |
 | [UI/UX](NexaPay_UIUX_DESIGN_SPEC_v0.1.md) | Routes, screens, interaction/recovery, responsive/accessibility và UI gates |

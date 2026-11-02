@@ -272,3 +272,6 @@ Delivery: P0 DDL/OpenAPI/tests từng slice → local vertical slice → CI → 
 - Technical sources ở [ADR-001](adr/ADR-001-project-baseline.md); guides hỗ trợ thiết kế, không chứng nhận phần mềm.
 
 **v0.2 — 2026-11-01:** Chốt stack/auth/isolation/ledger ownership/JSON money; system account và commit guards; terminal idempotency/recovery; audit/reconciliation P0; P1a/b/c, DB outbox, withdrawal hold; merchant membership/attempts/CSV mapping, cùng-origin deployment và quality gates. Thay toàn bộ lựa chọn Draft còn treo thuộc phạm vi ADR-001.
+
+
+**2026-11-02 — P1b implementation decisions:** [ADR-002](adr/ADR-002-p1b-delivery-operations.md) làm rõ publication version/no backfill, retry anchor, current ADMIN authorization, signed receiver boundary và snapshot CSV; không thay money terminal semantics.

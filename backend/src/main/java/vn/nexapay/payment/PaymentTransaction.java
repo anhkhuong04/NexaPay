@@ -9,6 +9,7 @@ import vn.nexapay.audit.AuditService;
 import vn.nexapay.command.*;
 import vn.nexapay.ledger.*;
 import vn.nexapay.merchant.MerchantService;
+import vn.nexapay.notification.*;
 import vn.nexapay.wallet.WalletService;
 
 @Service
@@ -21,6 +22,7 @@ public class PaymentTransaction {
   private final MoneyPostingService posting;
   private final AuditService audit;
   private final Clock clock;
+  private final BusinessEvents events;
 
   public PaymentTransaction(
       JdbcTemplate db,
@@ -30,7 +32,8 @@ public class PaymentTransaction {
       MerchantService merchants,
       MoneyPostingService posting,
       AuditService audit,
-      Clock clock) {
+      Clock clock,
+      BusinessEvents events) {
     this.db = db;
     this.requests = requests;
     this.commands = commands;
@@ -39,6 +42,7 @@ public class PaymentTransaction {
     this.posting = posting;
     this.audit = audit;
     this.clock = clock;
+    this.events = events;
   }
 
   @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 6)
@@ -142,6 +146,36 @@ public class PaymentTransaction {
             error == null ? Map.of() : Map.of("code", error, "message", message(error)));
     commands.finish(claim.id(), terminal);
     audit.money(actor, "PAYMENT", attempt, status, correlation);
+    if (error == null)
+      events.append(
+          new EventDraft(
+              "payment.succeeded",
+              "PAYMENT",
+              payment,
+              1,
+              decision.now(),
+              1,
+              Map.of(
+                  "operationId",
+                  payment.toString(),
+                  "attemptId",
+                  attempt.toString(),
+                  "paymentId",
+                  payment.toString(),
+                  "merchantId",
+                  r.merchantId().toString(),
+                  "amount",
+                  Long.toString(amount),
+                  "currency",
+                  "VND",
+                  "refundedAmount",
+                  "0",
+                  "refundStatus",
+                  "NONE"),
+              List.of(
+                  NotificationTarget.personal(actor),
+                  NotificationTarget.business(r.creatorId(), r.merchantId())),
+              r.merchantId()));
     return terminal;
   }
 

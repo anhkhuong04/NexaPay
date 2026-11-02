@@ -42,6 +42,15 @@ public class WalletService {
   }
 
   @Transactional(readOnly = true)
+  public UUID personalOwner(UUID wallet) {
+    return repository
+        .findById(wallet)
+        .filter(w -> w.user() != null)
+        .map(WalletEntity::user)
+        .orElseThrow(() -> new ApiFailure(404, "WALLET_NOT_FOUND", "Không tìm thấy ví."));
+  }
+
+  @Transactional(readOnly = true)
   public Reference reference(UUID user) {
     WalletEntity wallet =
         repository

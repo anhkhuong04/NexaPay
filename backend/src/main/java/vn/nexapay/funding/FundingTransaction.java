@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.*;
 import vn.nexapay.audit.AuditService;
 import vn.nexapay.command.CommandStore;
 import vn.nexapay.ledger.MoneyPostingService;
+import vn.nexapay.notification.*;
 import vn.nexapay.shared.ApiFailure;
 import vn.nexapay.wallet.WalletService;
 
@@ -23,6 +24,7 @@ public class FundingTransaction {
   private final FundingPolicy policy;
   private final AuditService audit;
   private final Clock clock;
+  private final BusinessEvents events;
 
   public FundingTransaction(
       JdbcTemplate db,
@@ -32,7 +34,8 @@ public class FundingTransaction {
       WalletService wallets,
       FundingPolicy policy,
       AuditService audit,
-      Clock clock) {
+      Clock clock,
+      BusinessEvents events) {
     this.db = db;
     this.commands = commands;
     this.quota = quota;
@@ -41,6 +44,7 @@ public class FundingTransaction {
     this.policy = policy;
     this.audit = audit;
     this.clock = clock;
+    this.events = events;
   }
 
   @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 6)
@@ -111,6 +115,26 @@ public class FundingTransaction {
             error == null ? Map.of() : Map.of("code", error, "message", message(error)));
     commands.finish(claim.id(), result);
     audit.money(actor, resource, status, correlation);
+    if (error == null)
+      events.append(
+          new EventDraft(
+              "funding.succeeded",
+              "FUNDING",
+              resource,
+              1,
+              now,
+              1,
+              Map.of(
+                  "operationId",
+                  resource.toString(),
+                  "walletId",
+                  wallet.walletId().toString(),
+                  "amount",
+                  Long.toString(FundingPolicy.PRESET),
+                  "currency",
+                  "VND"),
+              List.of(NotificationTarget.personal(actor)),
+              null));
     return result;
   }
 

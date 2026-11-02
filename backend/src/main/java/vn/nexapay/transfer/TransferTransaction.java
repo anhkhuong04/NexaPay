@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.*;
 import vn.nexapay.audit.AuditService;
 import vn.nexapay.command.CommandStore;
 import vn.nexapay.ledger.MoneyPostingService;
+import vn.nexapay.notification.*;
 import vn.nexapay.wallet.WalletService;
 
 @Service
@@ -20,6 +21,7 @@ public class TransferTransaction {
   private final WalletService wallets;
   private final AuditService audit;
   private final Clock clock;
+  private final BusinessEvents events;
 
   public TransferTransaction(
       JdbcTemplate db,
@@ -27,13 +29,15 @@ public class TransferTransaction {
       MoneyPostingService posting,
       WalletService wallets,
       AuditService audit,
-      Clock clock) {
+      Clock clock,
+      BusinessEvents events) {
     this.db = db;
     this.commands = commands;
     this.posting = posting;
     this.wallets = wallets;
     this.audit = audit;
     this.clock = clock;
+    this.events = events;
   }
 
   @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 6)
@@ -123,6 +127,26 @@ public class TransferTransaction {
             error == null ? Map.of() : Map.of("code", error, "message", message(error)));
     commands.finish(claim.id(), terminal);
     audit.money(actor, "TRANSFER", resource, status, correlation);
+    if (error == null)
+      events.append(
+          new EventDraft(
+              "transfer.succeeded",
+              "TRANSFER",
+              resource,
+              1,
+              now,
+              1,
+              Map.of(
+                  "operationId",
+                  resource.toString(),
+                  "amount",
+                  Long.toString(intent.amount()),
+                  "currency",
+                  "VND"),
+              List.of(
+                  NotificationTarget.personal(actor),
+                  NotificationTarget.personal(wallets.personalOwner(intent.destination()))),
+              null));
     return terminal;
   }
 
