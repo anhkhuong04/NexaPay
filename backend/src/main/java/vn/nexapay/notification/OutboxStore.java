@@ -9,7 +9,14 @@ import org.springframework.transaction.annotation.*;
 @Service
 public class OutboxStore {
   public record Lease(
-      UUID id, UUID eventId, String consumer, UUID token, int cycle, int attempt, String payload) {}
+      UUID id,
+      UUID eventId,
+      String consumer,
+      UUID token,
+      int cycle,
+      int attempt,
+      String payload,
+      String destinationKey) {}
 
   private final JdbcTemplate db;
   private final MeterRegistry metrics;
@@ -65,7 +72,8 @@ public class OutboxStore {
                     token,
                     r.getInt("cycle"),
                     r.getInt("attempts"),
-                    r.getString("payload")),
+                    r.getString("payload"),
+                    r.getString("destination_key")),
             id);
     db.update(
         "INSERT INTO dispatch_attempts(dispatch_id,cycle,attempt) VALUES(?,?,?)",
@@ -73,6 +81,8 @@ public class OutboxStore {
         lease.cycle(),
         lease.attempt());
     metrics.counter("nexapay.outbox.attempts", "channel", consumer).increment();
+    if (lease.attempt() > 1 || lease.cycle() > 1)
+      metrics.counter("nexapay.outbox.retries", "channel", consumer).increment();
     return Optional.of(lease);
   }
 
@@ -87,15 +97,34 @@ public class OutboxStore {
 
   @Transactional
   public boolean complete(Lease lease) {
-    return finish(lease, true, null);
+    return finish(lease, true, null, null);
   }
 
   @Transactional
   public boolean fail(Lease lease, String code) {
-    return finish(lease, false, code);
+    return finish(lease, false, code, null);
   }
 
-  private boolean finish(Lease lease, boolean success, String code) {
+  @Transactional(readOnly = true)
+  public boolean isCurrent(Lease lease) {
+    return db.queryForObject(
+        "SELECT EXISTS(SELECT 1 FROM outbox_dispatches WHERE id=? AND lease_token=? AND status='LEASED' AND lease_until>clock_timestamp())",
+        Boolean.class,
+        lease.id(),
+        lease.token());
+  }
+
+  @Transactional
+  public boolean complete(Lease lease, Integer httpStatus) {
+    return finish(lease, true, null, httpStatus);
+  }
+
+  @Transactional
+  public boolean fail(Lease lease, String code, Integer httpStatus) {
+    return finish(lease, false, code, httpStatus);
+  }
+
+  private boolean finish(Lease lease, boolean success, String code, Integer httpStatus) {
     if (!lockValid(lease)) return false;
     int delay =
         switch (lease.attempt()) {
@@ -116,9 +145,10 @@ public class OutboxStore {
         lease.id(),
         lease.token());
     db.update(
-        "UPDATE dispatch_attempts SET finished_at=clock_timestamp(),outcome=?,error_code=? WHERE dispatch_id=? AND cycle=? AND attempt=? AND outcome='STARTED'",
+        "UPDATE dispatch_attempts SET finished_at=clock_timestamp(),outcome=?,error_code=?,http_status=? WHERE dispatch_id=? AND cycle=? AND attempt=? AND outcome='STARTED'",
         success ? "SUCCEEDED" : "FAILED",
         code,
+        httpStatus,
         lease.id(),
         lease.cycle(),
         lease.attempt());

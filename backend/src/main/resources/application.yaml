@@ -1,4 +1,8 @@
 spring:
+  task:
+    scheduling:
+      pool:
+        size: 2
   application:
     name: nexapay
   datasource:
@@ -42,3 +46,13 @@ management:
 logging:
   level:
     org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF"
+
+nexapay:
+  delivery:
+    worker-enabled: ${NEXAPAY_DELIVERY_WORKER_ENABLED:true}
+    poll-ms: ${NEXAPAY_DELIVERY_POLL_MS:1000}
+  webhook:
+    enabled: ${NEXAPAY_WEBHOOK_ENABLED:false}
+    target: ${NEXAPAY_WEBHOOK_TARGET:}
+    allowed-targets: ${NEXAPAY_WEBHOOK_ALLOWED_TARGETS:}
+    secret: ${NEXAPAY_WEBHOOK_SECRET:}
