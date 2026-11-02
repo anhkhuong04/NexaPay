@@ -29,3 +29,5 @@ At-least-once: stable event ID/body hash dedup survives restart. DB lease30s wit
 IN_APP and WEBHOOK use separate consumer progress. WEBHOOK dispatch itself is the delivery record for the one configured demo receiver; COMPLETED→DELIVERED only after HTTP2xx and fenced ACK. IN_APP completion means durable notification projection, not HTTP delivery.
 
 Public DNS validation is configuration validation, not a substitute for egress controls against rebinding. Public-host smoke is not claimed without an actual deployment.
+
+Receiver ingress: default300 requests/minute/process, UTC fixed window, config NEXAPAY_WEBHOOK_RECEIVER_REQUESTS_PER_MINUTE1..100000; includes signature failures before JSON parse/DB mutation.429 uses existing delivery retries; no new money/event. URI config errors are redacted without raw URI exception causes.

@@ -65,6 +65,10 @@ public class WebhookPolicy {
       this.key = secret.getBytes(StandardCharsets.UTF_8);
     } catch (UnknownHostException ex) {
       throw new IllegalArgumentException("Webhook receiver DNS cannot be resolved");
+    } catch (IllegalArgumentException ex) {
+      // URI syntax exceptions echo the original configuration, including userinfo.
+      // Do not retain that cause or value in startup logs.
+      throw new IllegalArgumentException("Webhook target or allowlist is invalid");
     }
   }
 

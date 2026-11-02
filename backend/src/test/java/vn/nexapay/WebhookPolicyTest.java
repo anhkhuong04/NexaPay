@@ -7,6 +7,20 @@ import org.springframework.mock.env.MockEnvironment;
 import vn.nexapay.notification.webhook.WebhookPolicy;
 
 class WebhookPolicyTest {
+  @Test
+  void malformedCredentialBearingConfigurationIsRedactedInTheEntireExceptionChain() {
+    var env = new MockEnvironment();
+    env.setActiveProfiles("local");
+    String url = "https://operator:private-config-value@bad host/api/v1/demo-webhooks/events";
+    try {
+      new WebhookPolicy(url, url, KEY, env);
+      fail("Malformed configuration must fail startup");
+    } catch (IllegalArgumentException ex) {
+      for (Throwable cause = ex; cause != null; cause = cause.getCause())
+        assertThat(cause.toString()).doesNotContain("operator", "private-config-value", "bad host");
+    }
+  }
+
   private static final String KEY = "test-only-nexapay-hmac-key-with-32-bytes";
 
   @Test

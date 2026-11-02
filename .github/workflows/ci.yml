@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -29,6 +31,8 @@ jobs:
           npm run test
           npm run build
           npm audit --audit-level=moderate
+      - name: Prepare fixed V6 application fixture for migration proof
+        run: python3 infra/prepare-migration-fixture.py
       - name: PostgreSQL integration and packaged backend
         working-directory: backend
         run: ./mvnw -B -ntp -Pweb verify
@@ -40,6 +44,8 @@ jobs:
           set -a
           source .env
           set +a
+          unset DB_OWNER_PASSWORD DB_OWNER_USER
+          export SPRING_FLYWAY_ENABLED=false
           java -jar backend/target/nexapay-0.1.0-SNAPSHOT.jar --spring.profiles.active=local > app.log 2>&1 &
           for i in {1..60}; do
             if curl --fail --silent http://127.0.0.1:8080/actuator/health; then exit 0; fi
@@ -64,3 +70,5 @@ jobs:
             frontend/test-results/
             app.log
             .tools/runtime-smoke.log
+            .tools/migration-smoke.log
+            backend/target/migration-*.log

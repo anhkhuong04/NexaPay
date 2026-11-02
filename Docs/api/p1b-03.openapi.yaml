@@ -1,15 +1,31 @@
 openapi: 3.1.0
-info: {title: NexaPay P1b Webhook and Delivery, version: 1.0.0}
-servers: [{url: /api/v1}]
+info:
+  title: NexaPay P1b Webhook and Delivery
+  version: 1.0.0
+servers:
+- url: /api/v1
 paths:
   /demo-webhooks/events:
     post:
       operationId: receiveSignedDemoWebhook
-      description: Exact machine endpoint only. HMAC-SHA256 over timestamp dot raw UTF8 payload; tolerance300s; schema/event details in p1b-webhook-events.md. No browser session or money execution.
-      security: [{hmac: []}]
+      description: Exact machine endpoint only. HMAC-SHA256 over timestamp dot raw
+        UTF8 payload; tolerance300s; schema/event details in p1b-webhook-events.md.
+        No browser session or money execution.
+      security:
+      - hmac: []
       parameters:
-        - {in: header, name: X-NexaPay-Event-Id, required: true, schema: {type: string, format: uuid}}
-        - {in: header, name: X-NexaPay-Timestamp, required: true, schema: {type: string, pattern: '^[0-9]{1,19}$'}}
+      - in: header
+        name: X-NexaPay-Event-Id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: X-NexaPay-Timestamp
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9]{1,19}$
       requestBody:
         required: true
         content:
@@ -17,113 +33,329 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [id, type, aggregateType, aggregateId, aggregateVersion, occurredAt, schemaVersion, data]
+              required:
+              - id
+              - type
+              - aggregateType
+              - aggregateId
+              - aggregateVersion
+              - occurredAt
+              - schemaVersion
+              - data
               properties:
-                id: {type: string, format: uuid}
-                type: {type: string, enum: [payment.succeeded, refund.succeeded]}
-                aggregateType: {type: string, const: PAYMENT}
-                aggregateId: {type: string, format: uuid}
-                aggregateVersion: {type: integer, format: int64, minimum: 1}
-                occurredAt: {type: string, format: date-time}
-                schemaVersion: {type: integer, const: 1}
-                data: {type: object, description: Exact per-type fields documented in p1b-webhook-events.md; money strings, no PII/secret snapshots}
+                id:
+                  type: string
+                  format: uuid
+                type:
+                  type: string
+                  enum:
+                  - payment.succeeded
+                  - refund.succeeded
+                aggregateType:
+                  type: string
+                  const: PAYMENT
+                aggregateId:
+                  type: string
+                  format: uuid
+                aggregateVersion:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                occurredAt:
+                  type: string
+                  format: date-time
+                schemaVersion:
+                  type: integer
+                  const: 1
+                data:
+                  type: object
+                  description: Exact per-type fields documented in p1b-webhook-events.md;
+                    money strings
+                  no PII/secret snapshots: null
       responses:
-        '200': {description: Durable receipt or duplicate with identical byte hash}
-        '400': {description: INVALID_WEBHOOK_EVENT}
-        '401': {description: WEBHOOK_AUTH_INVALID; no DB side effects}
-        '409': {description: EVENT_BODY_CONFLICT; original inbox immutable and conflict recorded}
-        '413': {description: WEBHOOK_TOO_LARGE; maximum8192 bytes}
+        '200':
+          description: Durable receipt or duplicate with identical byte hash
+        '400':
+          description: INVALID_WEBHOOK_EVENT
+        '401':
+          description: WEBHOOK_AUTH_INVALID; no DB side effects
+        '409':
+          description: EVENT_BODY_CONFLICT; original inbox immutable and conflict
+            recorded
+        '413':
+          description: WEBHOOK_TOO_LARGE; maximum8192 bytes
+        '429':
+          description: WEBHOOK_RATE_LIMITED; default300 requests/minute/process, including
+            invalid signatures, before parse/DB effects; existing sender retry policy
+            applies.
   /console/deliveries:
     parameters:
-      - {in: query, name: limit, schema: {type: integer, default: 20, minimum: 1, maximum: 100}}
-      - {in: query, name: cursor, schema: {type: string, maxLength: 200}}
-      - {in: query, name: status, schema: {type: string, enum: [READY, LEASED, RETRY, COMPLETED, DELIVERED, FAILED]}}
-      - {in: query, name: channel, schema: {type: string, enum: [IN_APP, WEBHOOK]}}
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+    - in: query
+      name: cursor
+      schema:
+        type: string
+        maxLength: 200
+    - in: query
+      name: status
+      schema:
+        type: string
+        enum:
+        - READY
+        - LEASED
+        - RETRY
+        - COMPLETED
+        - DELIVERED
+        - FAILED
+    - in: query
+      name: channel
+      schema:
+        type: string
+        enum:
+        - IN_APP
+        - WEBHOOK
     get:
-      security: [{session: []}]
+      security:
+      - session: []
       description: Current ADMIN; authorized reads audited.
       responses:
-        '200': {description: Keyset page with items and nullable nextCursor}
-        '400': {description: Invalid filter/cursor/limit}
-        '401': {description: Session required}
-        '403': {description: Current ADMIN required for Console}
-        '404': {description: Resource not found in authorized scope}
+        '200':
+          description: Keyset page with items and nullable nextCursor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryPage'
+        '400':
+          description: Invalid filter/cursor/limit
+        '401':
+          description: Session required
+        '403':
+          description: Current ADMIN required for Console
+        '404':
+          description: Resource not found in authorized scope
   /console/deliveries/{id}:
     parameters:
-      - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
     get:
-      security: [{session: []}]
+      security:
+      - session: []
       description: Current ADMIN; authorized reads audited.
       responses:
-        '200': {description: Delivery view}
-        '400': {description: Invalid filter/cursor/limit}
-        '401': {description: Session required}
-        '403': {description: Current ADMIN required for Console}
-        '404': {description: Resource not found in authorized scope}
+        '200':
+          description: Delivery view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid filter/cursor/limit
+        '401':
+          description: Session required
+        '403':
+          description: Current ADMIN required for Console
+        '404':
+          description: Resource not found in authorized scope
   /console/deliveries/{id}/attempts:
     parameters:
-      - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
-      - {in: query, name: limit, schema: {type: integer, default: 20, minimum: 1, maximum: 100}}
-      - {in: query, name: cursor, schema: {type: string, maxLength: 200}}
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+    - in: query
+      name: cursor
+      schema:
+        type: string
+        maxLength: 200
     get:
-      security: [{session: []}]
+      security:
+      - session: []
       description: Current ADMIN; authorized reads audited.
       responses:
-        '200': {description: Keyset page with items and nullable nextCursor}
-        '400': {description: Invalid filter/cursor/limit}
-        '401': {description: Session required}
-        '403': {description: Current ADMIN required for Console}
-        '404': {description: Resource not found in authorized scope}
+        '200':
+          description: Keyset page with items and nullable nextCursor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptPage'
+        '400':
+          description: Invalid filter/cursor/limit
+        '401':
+          description: Session required
+        '403':
+          description: Current ADMIN required for Console
+        '404':
+          description: Resource not found in authorized scope
   /merchants/{merchant}/deliveries:
     parameters:
-      - {in: path, name: merchant, required: true, schema: {type: string, format: uuid}}
-      - {in: query, name: limit, schema: {type: integer, default: 20, minimum: 1, maximum: 100}}
-      - {in: query, name: cursor, schema: {type: string, maxLength: 200}}
-      - {in: query, name: status, schema: {type: string, enum: [READY, LEASED, RETRY, COMPLETED, DELIVERED, FAILED]}}
-      - {in: query, name: channel, schema: {type: string, enum: [IN_APP, WEBHOOK]}}
+    - in: path
+      name: merchant
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+    - in: query
+      name: cursor
+      schema:
+        type: string
+        maxLength: 200
+    - in: query
+      name: status
+      schema:
+        type: string
+        enum:
+        - READY
+        - LEASED
+        - RETRY
+        - COMPLETED
+        - DELIVERED
+        - FAILED
+    - in: query
+      name: channel
+      schema:
+        type: string
+        enum:
+        - IN_APP
+        - WEBHOOK
     get:
-      security: [{session: []}]
+      security:
+      - session: []
       description: Current merchant OWNER; only own WEBHOOK rows, unrelated404.
       responses:
-        '200': {description: Keyset page with items and nullable nextCursor}
-        '400': {description: Invalid filter/cursor/limit}
-        '401': {description: Session required}
-        '403': {description: Current ADMIN required for Console}
-        '404': {description: Resource not found in authorized scope}
+        '200':
+          description: Keyset page with items and nullable nextCursor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryPage'
+        '400':
+          description: Invalid filter/cursor/limit
+        '401':
+          description: Session required
+        '403':
+          description: Current ADMIN required for Console
+        '404':
+          description: Resource not found in authorized scope
   /merchants/{merchant}/deliveries/{id}:
     parameters:
-      - {in: path, name: merchant, required: true, schema: {type: string, format: uuid}}
-      - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+    - in: path
+      name: merchant
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
     get:
-      security: [{session: []}]
+      security:
+      - session: []
       description: Current merchant OWNER; only own WEBHOOK rows, unrelated404.
       responses:
-        '200': {description: Delivery view}
-        '400': {description: Invalid filter/cursor/limit}
-        '401': {description: Session required}
-        '403': {description: Current ADMIN required for Console}
-        '404': {description: Resource not found in authorized scope}
+        '200':
+          description: Delivery view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid filter/cursor/limit
+        '401':
+          description: Session required
+        '403':
+          description: Current ADMIN required for Console
+        '404':
+          description: Resource not found in authorized scope
   /merchants/{merchant}/deliveries/{id}/attempts:
     parameters:
-      - {in: path, name: merchant, required: true, schema: {type: string, format: uuid}}
-      - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
-      - {in: query, name: limit, schema: {type: integer, default: 20, minimum: 1, maximum: 100}}
-      - {in: query, name: cursor, schema: {type: string, maxLength: 200}}
+    - in: path
+      name: merchant
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+    - in: query
+      name: cursor
+      schema:
+        type: string
+        maxLength: 200
     get:
-      security: [{session: []}]
+      security:
+      - session: []
       description: Current merchant OWNER; only own WEBHOOK rows, unrelated404.
       responses:
-        '200': {description: Keyset page with items and nullable nextCursor}
-        '400': {description: Invalid filter/cursor/limit}
-        '401': {description: Session required}
-        '403': {description: Current ADMIN required for Console}
-        '404': {description: Resource not found in authorized scope}
+        '200':
+          description: Keyset page with items and nullable nextCursor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptPage'
+        '400':
+          description: Invalid filter/cursor/limit
+        '401':
+          description: Session required
+        '403':
+          description: Current ADMIN required for Console
+        '404':
+          description: Resource not found in authorized scope
   /console/deliveries/{id}/retry:
     parameters:
-      - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
     post:
-      security: [{session: [], csrf: []}]
-      description: Current ADMIN; FAILED opens one new cycle atomically with reason audit, preserving event/body/history. Concurrent requests return existing pending recovery cycle. Completed or initial pending409. Supports IN_APP and WEBHOOK.
+      security:
+      - session: []
+        csrf: []
+      description: Current ADMIN; FAILED opens one new cycle atomically with reason
+        audit, preserving event/body/history. Concurrent requests return existing
+        pending recovery cycle. Completed or initial pending409. Supports IN_APP and
+        WEBHOOK.
       requestBody:
         required: true
         content:
@@ -131,51 +363,196 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [reason]
+              required:
+              - reason
               properties:
-                reason: {type: string, minLength: 1, maxLength: 500, description: NFC trim; controls rejected}
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                  description: NFC trim; controls rejected
       responses:
-        '200': {description: Authoritative delivery view}
-        '400': {description: Invalid reason}
-        '401': {description: Session required}
-        '403': {description: Current ADMIN and CSRF required}
-        '404': {description: Delivery not found}
-        '409': {description: DELIVERY_NOT_RETRYABLE}
+        '200':
+          description: Authoritative delivery view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid reason
+        '401':
+          description: Session required
+        '403':
+          description: Current ADMIN and CSRF required
+        '404':
+          description: Delivery not found
+        '409':
+          description: DELIVERY_NOT_RETRYABLE
 components:
   securitySchemes:
-    session: {type: apiKey, in: cookie, name: JSESSIONID}
-    csrf: {type: apiKey, in: header, name: X-CSRF-TOKEN}
-    hmac: {type: apiKey, in: header, name: X-NexaPay-Signature}
-
+    session:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+    csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+    hmac:
+      type: apiKey
+      in: header
+      name: X-NexaPay-Signature
   schemas:
     Delivery:
       type: object
-      description: No raw body, URL, signature, signing key or lease token. WEBHOOK COMPLETED is presented as DELIVERED; IN_APP COMPLETED means projection completed.
+      description: No raw body, URL, signature, signing key or lease token. WEBHOOK
+        COMPLETED is presented as DELIVERED; IN_APP COMPLETED means projection completed.
       properties:
-        id: {type: string, format: uuid}
-        eventId: {type: string, format: uuid}
-        channel: {type: string, enum: [IN_APP, WEBHOOK]}
-        status: {type: string, enum: [READY, LEASED, RETRY, COMPLETED, DELIVERED, FAILED]}
-        cycle: {type: integer, minimum: 1}
-        attempts: {type: integer, minimum: 0, maximum: 8}
-        nextAt: {type: string, format: date-time}
-        errorCode: {type: [string, 'null']}
-        merchantId: {type: [string, 'null'], format: uuid}
-        eventType: {type: string}
-        aggregateId: {type: string, format: uuid}
-        aggregateVersion: {type: integer, format: int64}
-        occurredAt: {type: string, format: date-time}
-        operationId: {type: string, format: uuid}
-        amount: {type: string, pattern: '^[0-9]+$'}
-        currency: {type: string, const: VND}
+        id:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+        channel:
+          type: string
+          enum:
+          - IN_APP
+          - WEBHOOK
+        status:
+          type: string
+          enum:
+          - READY
+          - LEASED
+          - RETRY
+          - COMPLETED
+          - DELIVERED
+          - FAILED
+        cycle:
+          type: integer
+          minimum: 1
+        attempts:
+          type: integer
+          minimum: 0
+          maximum: 8
+        nextAt:
+          type: string
+          format: date-time
+        errorCode:
+          type:
+          - string
+          - 'null'
+        merchantId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        eventType:
+          type: string
+        aggregateId:
+          type: string
+          format: uuid
+        aggregateVersion:
+          type: integer
+          format: int64
+        occurredAt:
+          type: string
+          format: date-time
+        operationId:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          pattern: ^[0-9]+$
+        currency:
+          type: string
+          const: VND
+      additionalProperties: false
+      required:
+      - id
+      - eventId
+      - channel
+      - status
+      - cycle
+      - attempts
+      - nextAt
+      - errorCode
+      - merchantId
+      - eventType
+      - aggregateId
+      - aggregateVersion
+      - occurredAt
+      - operationId
+      - amount
+      - currency
     Attempt:
       type: object
-      description: Paginated newest cycle/attempt first. Cursor encodes cycle and attempt; history never reset.
+      description: Paginated newest cycle/attempt first. Cursor encodes cycle and
+        attempt; history never reset.
       properties:
-        cycle: {type: integer}
-        attempt: {type: integer}
-        startedAt: {type: string, format: date-time}
-        finishedAt: {type: [string, 'null'], format: date-time}
-        outcome: {type: string, enum: [STARTED, SUCCEEDED, FAILED, UNOBSERVED]}
-        errorCode: {type: [string, 'null']}
-        httpStatus: {type: [integer, 'null']}
+        cycle:
+          type: integer
+        attempt:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        outcome:
+          type: string
+          enum:
+          - STARTED
+          - SUCCEEDED
+          - FAILED
+          - UNOBSERVED
+        errorCode:
+          type:
+          - string
+          - 'null'
+        httpStatus:
+          type:
+          - integer
+          - 'null'
+      additionalProperties: false
+      required:
+      - cycle
+      - attempt
+      - startedAt
+      - finishedAt
+      - outcome
+      - errorCode
+      - httpStatus
+    DeliveryPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delivery'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+    AttemptPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attempt'
+        nextCursor:
+          type:
+          - string
+          - 'null'

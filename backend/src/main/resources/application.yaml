@@ -52,6 +52,7 @@ nexapay:
     worker-enabled: ${NEXAPAY_DELIVERY_WORKER_ENABLED:true}
     poll-ms: ${NEXAPAY_DELIVERY_POLL_MS:1000}
   webhook:
+    receiver-requests-per-minute: ${NEXAPAY_WEBHOOK_RECEIVER_REQUESTS_PER_MINUTE:300}
     enabled: ${NEXAPAY_WEBHOOK_ENABLED:false}
     target: ${NEXAPAY_WEBHOOK_TARGET:}
     allowed-targets: ${NEXAPAY_WEBHOOK_ALLOWED_TARGETS:}

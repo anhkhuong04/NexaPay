@@ -20,3 +20,7 @@
 At-least-once đòi durable dedup và fenced ack, không exactly-once HTTP. Cấp ADMIN cần operator có DB owner connection riêng; không seed credentials. Background delivery lỗi không rollback money đã commit. Thay đổi policy sau này phải version/change log tương ứng; tests và evidence nằm trong slice plans.
 
 **Implementation detail02:** Narrow DB wallet-status capability cũng kiểm tra current ADMIN, reason và append audit, chặn raw runtime calls bỏ audit. Audit dùng clock_timestamp sau lock, không CURRENT_TIMESTAMP của lúc transaction bắt đầu chờ; race test yêu cầu phản ánh đúng thứ tự money/lock.
+
+**03/11/2026 — Receiver ingress budget:** Default300 requests/phút/process (UTC fixed minute window), config `NEXAPAY_WEBHOOK_RECEIVER_REQUESTS_PER_MINUTE`1..100000; tính cả signature failures trước parse/DB effects.429 dùng automatic retry policy hiện hữu; không đổi money state hoặc receiver dedup. Một receiver demo/monolith dùng budget toàn instance, không lưu IP/PII hoặc thêm external cache. Public edge/network limits vẫn thuộc deployment riêng. URI syntax/configuration errors không giữ raw credential-bearing value trong exception chain.
+
+**03/11/2026 — Deployment migration boundary:** Cùng artifact có owner-only `NEXAPAY_MIGRATE_ONLY=true` job, thoát trước Spring HTTP/auth/app datasource. Compose/CI runtime đặt Flyway disabled và bỏ DB owner credentials khỏi web process; không đổi schema migration/checksum hoặc application DB grants. Developer startup compatibility giữ nguyên.

@@ -76,6 +76,10 @@ paths:
       responses:
         '200':
           description: Authorized query result; access audited in same transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionPage'
         '400':
           description: Invalid bounded filter, limit or cursor
         '401':
@@ -110,6 +114,10 @@ paths:
       responses:
         '200':
           description: Authorized query result; access audited in same transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
         '400':
           description: Invalid bounded filter, limit or cursor
         '401':
@@ -131,6 +139,10 @@ paths:
       responses:
         '200':
           description: Authorized query result; access audited in same transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Overview'
         '400':
           description: Invalid bounded filter, limit or cursor
         '401':
@@ -168,6 +180,10 @@ paths:
       responses:
         '200':
           description: Authorized query result; access audited in same transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
         '400':
           description: Invalid bounded filter, limit or cursor
         '401':
@@ -182,3 +198,246 @@ components:
       type: apiKey
       in: cookie
       name: JSESSIONID
+  schemas:
+    Transaction:
+      type: object
+      additionalProperties: false
+      required:
+      - operationId
+      - operationType
+      - commandId
+      - actorId
+      - status
+      - amount
+      - currency
+      - errorCode
+      - createdAt
+      - sourceAccountId
+      - destinationAccountId
+      - paymentId
+      - journalId
+      - requestId
+      properties:
+        operationId: &id006
+          type: string
+          format: uuid
+        operationType:
+          type: string
+          enum:
+          - FUNDING
+          - TRANSFER
+          - PAYMENT
+          - REFUND
+        commandId: *id006
+        actorId: *id006
+        status:
+          type: string
+          enum:
+          - SUCCEEDED
+          - FAILED
+        amount:
+          type: string
+          pattern: ^[1-9][0-9]*$
+        currency:
+          type: string
+          const: VND
+        errorCode:
+          type:
+          - string
+          - 'null'
+        createdAt: &id009
+          type: string
+          format: date-time
+        sourceAccountId: &id007
+          type:
+          - string
+          - 'null'
+          format: uuid
+        destinationAccountId: *id007
+        paymentId: *id007
+        journalId: *id007
+        requestId: *id007
+    Entry:
+      type: object
+      additionalProperties: false
+      required:
+      - accountId
+      - accountType
+      - amount
+      - currency
+      properties:
+        accountId: *id006
+        accountType: &id008
+          type: string
+        amount:
+          type: string
+          pattern: ^-?[1-9][0-9]*$
+        currency:
+          type: string
+          const: VND
+    Event:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - type
+      - version
+      - occurredAt
+      properties:
+        id: *id006
+        type: *id008
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+        occurredAt: *id009
+    Detail:
+      type: object
+      additionalProperties: false
+      required:
+      - transaction
+      - entries
+      - events
+      - auditIds
+      - moreAudit
+      properties:
+        transaction:
+          $ref: '#/components/schemas/Transaction'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        auditIds:
+          type: array
+          maxItems: 100
+          items: *id006
+        moreAudit:
+          type: boolean
+    Overview:
+      type: object
+      additionalProperties: false
+      required:
+      - from
+      - to
+      - users
+      - wallets
+      - activeWallets
+      - lockedWallets
+      - moneySucceeded
+      - moneyFailed
+      - deliveryBacklog
+      - deliveryFailed
+      properties:
+        from: *id009
+        to: *id009
+        users:
+          type: integer
+          format: int64
+          minimum: 0
+        wallets:
+          type: integer
+          format: int64
+          minimum: 0
+        activeWallets:
+          type: integer
+          format: int64
+          minimum: 0
+        lockedWallets:
+          type: integer
+          format: int64
+          minimum: 0
+        moneySucceeded:
+          type: integer
+          format: int64
+          minimum: 0
+        moneyFailed:
+          type: integer
+          format: int64
+          minimum: 0
+        deliveryBacklog:
+          type: integer
+          format: int64
+          minimum: 0
+        deliveryFailed:
+          type: integer
+          format: int64
+          minimum: 0
+    Audit:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - actorId
+      - actorKind
+      - operatorRef
+      - action
+      - resourceId
+      - outcome
+      - occurredAt
+      - correlationId
+      - reason
+      - beforeState
+      - afterState
+      properties:
+        id: *id006
+        actorId: *id007
+        actorKind:
+          type: string
+          enum:
+          - USER
+          - SYSTEM
+        operatorRef:
+          type:
+          - string
+          - 'null'
+        action: *id008
+        resourceId: *id006
+        outcome: *id008
+        occurredAt: *id009
+        correlationId: *id008
+        reason:
+          type:
+          - string
+          - 'null'
+        beforeState:
+          type:
+          - string
+          - 'null'
+        afterState:
+          type:
+          - string
+          - 'null'
+    TransactionPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transaction'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+    AuditPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Audit'
+        nextCursor:
+          type:
+          - string
+          - 'null'
