@@ -71,6 +71,8 @@ export function safeReturnTo(value: unknown) {
       "/business/payment-requests",
       "/business/payment-requests/new",
       "/business/transactions",
+      "/business/notifications",
+      "/app/notifications",
       "/business/refunds",
       "/business/onboarding",
       "/business/overview",

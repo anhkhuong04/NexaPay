@@ -1,3 +1,4 @@
+import { NotificationPage, NotificationBadge } from "./NotificationPages";
 import { RefundPage } from "./RefundPages";
 import { CheckoutPage } from "./CheckoutPage";
 import { PaymentBusinessPage } from "./PaymentBusinessPages";
@@ -532,6 +533,7 @@ function AppShell({ session }: { session: Session }) {
             <span className="header-demo">Demo</span>
           </span>
           <div className="header-account">
+            <NotificationBadge session={session} business={business} />
             <span className="avatar" aria-hidden>
               {profile.data?.displayName.charAt(0).toUpperCase() ?? "N"}
             </span>
@@ -833,6 +835,7 @@ export function App() {
           <Route path="sign-up" element={<SignUp />} />
         </Route>
         <Route path="/business" element={<Protected />}>
+          <Route path="notifications" element={<NotificationPage />} />
           <Route index element={<Navigate to="overview" replace />} />
           <Route
             path="payment-requests"
@@ -861,6 +864,7 @@ export function App() {
           <Route path="settings" element={<BusinessPage settings />} />
         </Route>
         <Route path="/app" element={<Protected />}>
+          <Route path="notifications" element={<NotificationPage />} />
           <Route index element={<Navigate to="overview" replace />} />
           <Route path="overview" element={<Overview />} />
           <Route path="profile" element={<ProfilePage />} />

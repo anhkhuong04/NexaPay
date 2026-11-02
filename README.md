@@ -263,4 +263,4 @@ P1b notification/webhook/Console/CSV chưa thuộc increment này.
 
 ## Kế hoạch tiếp theo: P1b — Operations & Delivery
 
-Toàn phase đã được phân tích thành sáu slice trong [P1b roadmap](<Implementation Plan/P1b-00-operations-delivery-roadmap.md>): outbox/notification → Console access/lock ví → webhook/recovery → investigation/audit → CSV → release readiness. Các plan hiện **PLANNED, chưa triển khai hoặc kiểm chứng P1b**; task bắt đầu tiếp theo là [P1b-01](<Implementation Plan/P1b-01-outbox-notifications.md>). Giữ P1a evidence ở trên; chưa triển khai mock bank P1c hoặc public demo.
+Toàn phase đã được phân tích thành sáu slice trong [P1b roadmap](<Implementation Plan/P1b-00-operations-delivery-roadmap.md>): outbox/notification → Console access/lock ví → webhook/recovery → investigation/audit → CSV → release readiness. P1b-01 đã **implemented/tested local: 97 backend/53 unit/4 E2E**; toàn phase chưa đóng DoD, P1b-02 đang triển khai. Nền outbox/inbox ở [P1b-01](<Implementation Plan/P1b-01-outbox-notifications.md>). Giữ P1a evidence ở trên; chưa triển khai mock bank P1c hoặc public demo.

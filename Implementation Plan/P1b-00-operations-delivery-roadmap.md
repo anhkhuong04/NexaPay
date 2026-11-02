@@ -145,7 +145,7 @@ Smoke script tự quản lý JAR ở18081, DB theo `.env`; tránh xung đột ap
 - [x] Đọc baseline và đối chiếu actual code/manifests/migrations/tests.
 - [x] Phân tích dependencies, technical gaps, FR/BR/US và PB acceptance.
 - [x] Tạo sáu slice plans, cập nhật documentation index, self-review coverage/type/link consistency.
-- [ ] P1b-01 implemented + evidence.
+- [x] P1b-01 implemented + local evidence (97 backend/53 unit/4 E2E); release closure/restart ở06.
 - [ ] P1b-02 implemented + evidence.
 - [ ] P1b-03 implemented + evidence.
 - [ ] P1b-04 implemented + evidence.
