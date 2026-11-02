@@ -72,6 +72,9 @@ export function safeReturnTo(value: unknown) {
       "/business/payment-requests",
       "/business/payment-requests/new",
       "/console/users",
+      "/console/overview",
+      "/console/transactions",
+      "/console/audit",
       "/console/deliveries",
       "/business/webhook-deliveries",
       "/business/transactions",
@@ -87,6 +90,9 @@ export function safeReturnTo(value: unknown) {
       "/app/send",
       "/app/transactions",
     ].includes(value) ||
+      /^\/console\/transactions\/(FUNDING|TRANSFER|PAYMENT|REFUND)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        value,
+      ) ||
       /^\/(console\/deliveries|business\/webhook-deliveries)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
         value,
       ) ||

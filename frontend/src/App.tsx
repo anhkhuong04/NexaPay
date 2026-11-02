@@ -1,3 +1,4 @@
+import { ConsoleInvestigationPage } from "./ConsoleInvestigation";
 import { DeliveryPage } from "./DeliveryPages";
 import { ConsoleLayout } from "./ConsoleLayout";
 import { ConsoleUsersPage } from "./ConsoleUsersPage";
@@ -481,6 +482,9 @@ function AppShell({ session }: { session: Session }) {
         </div>
         {consoleWorkspace ? (
           <nav aria-label="Console">
+            <NavLink to="/console/overview">Tổng quan</NavLink>
+            <NavLink to="/console/transactions">Giao dịch</NavLink>
+            <NavLink to="/console/audit">Audit</NavLink>
             <NavLink to="/console/deliveries">Delivery</NavLink>
             <NavLink to="/console/users">
               <Person24Regular aria-hidden />
@@ -867,7 +871,14 @@ export function App() {
         </Route>
         <Route path="/console" element={<Protected />}>
           <Route element={<ConsoleLayout />}>
-            <Route index element={<Navigate to="users" replace />} />
+            <Route index element={<Navigate to="overview" replace />} />
+            <Route path="overview" element={<ConsoleInvestigationPage />} />
+            <Route path="transactions" element={<ConsoleInvestigationPage />} />
+            <Route
+              path="transactions/:type/:id"
+              element={<ConsoleInvestigationPage />}
+            />
+            <Route path="audit" element={<ConsoleInvestigationPage />} />
             <Route path="deliveries" element={<DeliveryPage />} />
             <Route path="deliveries/:id" element={<DeliveryPage />} />
             <Route path="users" element={<ConsoleUsersPage />} />

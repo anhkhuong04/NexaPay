@@ -31,7 +31,7 @@ Tên ba file vẫn có `_v0.1` để giữ link/open tabs; nội dung hiện t�
 1. P0-01 đã có frontend/backend/Compose, pinned tooling, DDL/Flyway/OpenAPI và tests identity/wallet. Xem [README chạy ứng dụng](../README.md).
 2. P0-02 đã có funding/ledger/quota/commands/recovery và CLI đối soát funding; xem plan/evidence bên dưới.
 3. P0-03 đã verified P2P/history, MM-01–08 và UI/recovery; evidence ở plan bên dưới.
-4. P0-04 đã verified recent activity, trạng thái quick actions trên Overview và đủ 10 điều P0 DoD; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41402042152). P1a-01 merchant đã verified; P1a-02 payment/checkout đã verified → P1a-03 refund đã verified, P1a gate closed; tiếp theo [P1b-01 Outbox & Notifications](<../Implementation Plan/P1b-01-outbox-notifications.md>) theo [roadmap toàn P1b](<../Implementation Plan/P1b-00-operations-delivery-roadmap.md>). P1b-01 đã implemented/tested local; P1b-02 đã implemented/tested local; P1b-03 đang triển khai, toàn phase chưa đóng DoD. Host/public demo chỉ chọn khi biết ngân sách; không cam kết chi phí hoặc ngày release.
+4. P0-04 đã verified recent activity, trạng thái quick actions trên Overview và đủ 10 điều P0 DoD; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41402042152). P1a-01 merchant đã verified; P1a-02 payment/checkout đã verified → P1a-03 refund đã verified, P1a gate closed; tiếp theo [P1b-01 Outbox & Notifications](<../Implementation Plan/P1b-01-outbox-notifications.md>) theo [roadmap toàn P1b](<../Implementation Plan/P1b-00-operations-delivery-roadmap.md>). P1b-01 đã implemented/tested local; P1b-02 đã implemented/tested local; P1b-03 đã implemented/tested local; P1b-04 đã implemented/tested local; P1b-05 đang triển khai, toàn phase chưa đóng DoD. Host/public demo chỉ chọn khi biết ngân sách; không cam kết chi phí hoặc ngày release.
 
 Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sách hosting. Các thông tin này không cản P0 local. Không có benchmark/test/deployment claim trong baseline khi chưa có evidence thực tế.
 
@@ -49,8 +49,8 @@ Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sá
 | P1b-00 Operations & Delivery roadmap | [Phân tích, dependencies và PB-01–12 gates](<../Implementation Plan/P1b-00-operations-delivery-roadmap.md>) | PLANNED — toàn phase, chưa implement/verify |
 | P1b-01 Outbox & Notifications | [Slice plan](<../Implementation Plan/P1b-01-outbox-notifications.md>) | IMPLEMENTED local — 97 backend/53 unit/4 E2E; release closure ở06 |
 | P1b-02 Console Access & Wallet Operations | [Slice plan](<../Implementation Plan/P1b-02-console-access-wallet-operations.md>) | IMPLEMENTED local — 110 backend/57 unit/2 Console E2E; closure ở06 |
-| P1b-03 Webhook & Delivery Recovery | [Slice plan](<../Implementation Plan/P1b-03-webhook-delivery.md>) | IN PROGRESS — signed receiver verified local; dispatcher/recovery/UI tiếp theo |
-| P1b-04 Console Investigation & Audit | [Slice plan](<../Implementation Plan/P1b-04-console-investigation.md>) | PLANNED |
+| P1b-03 Webhook & Delivery Recovery | [Slice plan](<../Implementation Plan/P1b-03-webhook-delivery.md>) | IMPLEMENTED LOCAL — signed HTTP/recovery/owned UI; final release gates in06 |
+| P1b-04 Console Investigation & Audit | [Slice plan](<../Implementation Plan/P1b-04-console-investigation.md>) | IMPLEMENTED LOCAL — PostgreSQL, UI3 and E2E2 passed; release06 pending |
 | P1b-05 Owned CSV Export | [Slice plan](<../Implementation Plan/P1b-05-owned-csv-export.md>) | PLANNED |
 | P1b-06 Release Readiness | [Slice plan](<../Implementation Plan/P1b-06-release-readiness.md>) | PLANNED / NOT RUN |
 
@@ -63,7 +63,7 @@ Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sá
 - [OpenAPI P1a-01](api/p1a-01.openapi.yaml) và [merchant states](ui/P1a-01-merchant-wireframes.md).
 - [OpenAPI P1a-02](api/p1a-02.openapi.yaml) và [payment/checkout states](ui/P1a-02-payment-wireframes.md).
 - [OpenAPI P1a-03](api/p1a-03.openapi.yaml) và [refund states](ui/P1a-03-refund-wireframes.md).
-- [P1b-01 notifications API](api/p1b-01.openapi.yaml), [P1b-02 Console operations API](api/p1b-02.openapi.yaml), [P1b-03 signed receiver API](api/p1b-03.openapi.yaml) và [webhook events v1](api/p1b-webhook-events.md).
+- [P1b-01 notifications API](api/p1b-01.openapi.yaml), [P1b-02 Console operations API](api/p1b-02.openapi.yaml), [P1b-03 webhook/delivery API](api/p1b-03.openapi.yaml), [P1b-04 investigation API](api/p1b-04.openapi.yaml) và [webhook events v1](api/p1b-webhook-events.md).
 - [Setup và verification](../README.md): commands thật và giới hạn runtime.
 
 ## Làm việc với agent
@@ -80,3 +80,5 @@ Hướng dẫn dùng trực tiếp: [root AGENTS.md](../AGENTS.md) và [Docs/AGE
 Ví dụ gọi rõ skill trong task: `Dùng $nexapay-money-change để review idempotency theo FR-T04/US-06, chỉ báo findings.` Hoặc `Dùng $nexapay-vertical-slice để lập kế hoạch P0 identity/wallet; chưa viết code.` Skill cũng để chế độ tự chọn mặc định theo description; không buộc nạp cả bốn cho mọi task.
 
 **Kiểm chứng ngày 02/11/2026:** Bốn SKILL.md đã pass skill-creator quick validator. Skill vertical-slice đã được gọi cho task lập kế hoạch P0-01; plan ở bảng trên là artifact bàn giao. Điều này chưa chứng minh chất lượng mọi workflow hoặc auto-selection của host; application checks P0-01 đã chạy theo evidence trong plan; không suy ra toàn bộ P0 hoặc các workflow khác đã đạt. Ví dụ money review phía trên chưa được thực hiện.
+
+- [P1b-04 Console wireframes](ui/P1b-04-investigation-wireframes.md).

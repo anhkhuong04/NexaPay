@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** PLANNED / NOT IMPLEMENTED.
+**Trạng thái:** IMPLEMENTED LOCALLY — query/audit/overview/UI with PostgreSQL and connected desktop/mobile evidence; release06 expanded matrix pending.
 
 **Goal:** ADMIN tra cứu được user/wallet/transaction, lần theo journal/audit/delivery và thấy overview dựa trên dữ liệu thật.
 
@@ -58,3 +58,9 @@
 
 - [ ] FR-AD01/02 và US-11 đủ search/filter/detail/audit/lock từ02, delivery investigation từ03, permission hiện tại.
 - [ ] Overview có dữ liệu thật, audit query bounded/immutable, không thêm advanced analytics hoặc admin export; P1b chưa đóng trước CSV/release gates.
+
+## Execution evidence — 03/11/2026
+
+Backend RED3→GREEN13 (investigation3/current-admin7/architecture3); expanded all-four-operation source linkage4 + architecture3 **7/7 passed**, no skipped tests. Rejected payment has attempt ID with no capture/journal, success journal2 legs/event/audit refs match, filters/cursor/current role/privacy and one audit-access event verified. Query detail retains latest100 audit references with moreAudit flag; full resource history uses paginated audit endpoint. Controller/service kept together per feature without redundant pass-through layers; no new money capability.
+
+UI initial RED2. Signed journal debit regression produced Invalid canonical VND; scoped signed-leg formatting fixed it while wallet amount validation remains unchanged. **3/3 focused UI passed**, lint/build passed; real Console E2E **2/2 desktop/mobile passed**, funding→P2P→payment/refund, rejected attempt, search/capture lookup/journal/event/audit, overview and refresh.320px screenshot visually inspected, full axe reports zero findings on these screens. Existing Console guard tests retain role-loss/cache guarantees. Further equal-time cursor, audit rollback/security matrix and full suites remain release06 checks.
