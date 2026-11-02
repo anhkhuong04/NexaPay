@@ -49,8 +49,10 @@ public class RefundController {
       @RequestParam(defaultValue = "20") int limit,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) String status,
-      @RequestParam(required = false) UUID paymentId) {
-    return queries.list(actor.id(), merchant, limit, cursor, status, paymentId);
+      @RequestParam(required = false) UUID paymentId,
+      @RequestParam(required = false) String from,
+      @RequestParam(required = false) String to) {
+    return queries.list(actor.id(), merchant, limit, cursor, status, paymentId, from, to);
   }
 
   @GetMapping("/refunds/{id}")

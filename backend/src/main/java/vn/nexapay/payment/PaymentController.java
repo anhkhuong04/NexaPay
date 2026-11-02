@@ -84,8 +84,10 @@ public class PaymentController {
       @AuthenticationPrincipal ActorPrincipal actor,
       @PathVariable UUID merchant,
       @RequestParam(defaultValue = "20") int limit,
-      @RequestParam(required = false) String cursor) {
-    return requests.payments(actor.id(), merchant, limit, cursor);
+      @RequestParam(required = false) String cursor,
+      @RequestParam(required = false) String from,
+      @RequestParam(required = false) String to) {
+    return requests.payments(actor.id(), merchant, limit, cursor, from, to);
   }
 
   @GetMapping("/merchants/{merchant}/payments/{id}")

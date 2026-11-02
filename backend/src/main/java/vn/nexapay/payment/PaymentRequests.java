@@ -257,14 +257,23 @@ public class PaymentRequests {
 
   @Transactional(readOnly = true)
   public Page<PaymentView> payments(UUID actor, UUID merchant, int limit, String cursor) {
+    return payments(actor, merchant, limit, cursor, null, null);
+  }
+
+  @Transactional(readOnly = true)
+  public Page<PaymentView> payments(
+      UUID actor, UUID merchant, int limit, String cursor, String from, String to) {
     merchants.profile(actor, merchant);
     var window = window(limit, cursor);
+    var range = vn.nexapay.shared.TimeWindow.parse(from, to);
     var rows =
         db.query(
             PAYMENTS
-                + " WHERE p.merchant_id=? AND (p.created_at,p.id)<(?,?) ORDER BY p.created_at DESC,p.id DESC LIMIT ?",
+                + " WHERE p.merchant_id=? AND p.created_at>=? AND p.created_at<? AND (p.created_at,p.id)<(?,?) ORDER BY p.created_at DESC,p.id DESC LIMIT ?",
             this::payment,
             merchant,
+            java.sql.Timestamp.from(range.from()),
+            java.sql.Timestamp.from(range.to()),
             java.sql.Timestamp.from(window.at()),
             window.id(),
             limit + 1);

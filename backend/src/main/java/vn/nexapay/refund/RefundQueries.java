@@ -58,7 +58,21 @@ public class RefundQueries {
 
   @Transactional(readOnly = true)
   public Page list(UUID actor, UUID merchant, int limit, String raw, String status, UUID payment) {
+    return list(actor, merchant, limit, raw, status, payment, null, null);
+  }
+
+  @Transactional(readOnly = true)
+  public Page list(
+      UUID actor,
+      UUID merchant,
+      int limit,
+      String raw,
+      String status,
+      UUID payment,
+      String from,
+      String to) {
     merchants.profile(actor, merchant);
+    var range = vn.nexapay.shared.TimeWindow.parse(from, to);
     String filter = status == null ? "" : status;
     if (limit < 1 || limit > 100 || !Set.of("", "SUCCEEDED", "FAILED").contains(filter))
       throw invalid();
@@ -80,13 +94,15 @@ public class RefundQueries {
       }
     var rows =
         db.query(
-            "SELECT * FROM refunds WHERE merchant_id=? AND (?='' OR status=?) AND (?::uuid IS NULL OR payment_id=?) AND (created_at,id)<(?,?) ORDER BY created_at DESC,id DESC LIMIT ?",
+            "SELECT * FROM refunds WHERE merchant_id=? AND (?='' OR status=?) AND (?::uuid IS NULL OR payment_id=?) AND created_at>=? AND created_at<? AND (created_at,id)<(?,?) ORDER BY created_at DESC,id DESC LIMIT ?",
             this::row,
             merchant,
             filter,
             filter,
             payment,
             payment,
+            java.sql.Timestamp.from(range.from()),
+            java.sql.Timestamp.from(range.to()),
             java.sql.Timestamp.from(at),
             id,
             limit + 1);

@@ -1,0 +1,177 @@
+openapi: 3.1.0
+info:
+  title: NexaPay owned CSV export
+  version: 1.0.0
+servers:
+- url: /api/v1
+paths:
+  /history/export.csv:
+    get:
+      security:
+      - session: []
+      parameters:
+      - &id001
+        in: query
+        name: from
+        schema:
+          type: string
+          format: date-time
+        description: Same list filter. UTC [from,to); absent bounds cover retained
+          history.
+      - &id002
+        in: query
+        name: to
+        schema:
+          type: string
+          format: date-time
+        description: Same list filter. UTC [from,to); absent bounds cover retained
+          history.
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - INCOMING
+          - OUTGOING
+          - FUNDING
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - SUCCEEDED
+          - FAILED
+      description: Current actor owns personal history; merchant endpoints require
+        current OWNER, unrelated404. One read-only REPEATABLE READ snapshot, bounded
+        keyset reads reuse list APIs. At most10000 data rows;10001 rejects without
+        partial CSV. UTF8 quoted fields/CRLF records; UTC timestamps; user text formula
+        prefixes neutralized before CSV quoting, trusted money remains canonical decimal
+        strings. Empty200 header only. No admin/PDF export.
+      responses:
+        '200':
+          description: Complete CSV; server ASCII filename and no-store
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            text/csv:
+              schema:
+                type: string
+        '400':
+          description: Invalid same-list filters
+        '401':
+          description: Session required
+        '404':
+          description: Merchant not found in current ownership scope
+        '422':
+          description: EXPORT_LIMIT_EXCEEDED, application/json; narrow filters; no
+            attachment header
+  /merchants/{merchant}/payments/export.csv:
+    get:
+      security:
+      - session: []
+      parameters:
+      - in: path
+        name: merchant
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id001
+      - *id002
+      description: Current actor owns personal history; merchant endpoints require
+        current OWNER, unrelated404. One read-only REPEATABLE READ snapshot, bounded
+        keyset reads reuse list APIs. At most10000 data rows;10001 rejects without
+        partial CSV. UTF8 quoted fields/CRLF records; UTC timestamps; user text formula
+        prefixes neutralized before CSV quoting, trusted money remains canonical decimal
+        strings. Empty200 header only. No admin/PDF export.
+      responses:
+        '200':
+          description: Complete CSV; server ASCII filename and no-store
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            text/csv:
+              schema:
+                type: string
+        '400':
+          description: Invalid same-list filters
+        '401':
+          description: Session required
+        '404':
+          description: Merchant not found in current ownership scope
+        '422':
+          description: EXPORT_LIMIT_EXCEEDED, application/json; narrow filters; no
+            attachment header
+  /merchants/{merchant}/refunds/export.csv:
+    get:
+      security:
+      - session: []
+      parameters:
+      - in: path
+        name: merchant
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id001
+      - *id002
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - SUCCEEDED
+          - FAILED
+      - in: query
+        name: paymentId
+        schema:
+          type: string
+          format: uuid
+      description: Current actor owns personal history; merchant endpoints require
+        current OWNER, unrelated404. One read-only REPEATABLE READ snapshot, bounded
+        keyset reads reuse list APIs. At most10000 data rows;10001 rejects without
+        partial CSV. UTF8 quoted fields/CRLF records; UTC timestamps; user text formula
+        prefixes neutralized before CSV quoting, trusted money remains canonical decimal
+        strings. Empty200 header only. No admin/PDF export.
+      responses:
+        '200':
+          description: Complete CSV; server ASCII filename and no-store
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            text/csv:
+              schema:
+                type: string
+        '400':
+          description: Invalid same-list filters
+        '401':
+          description: Session required
+        '404':
+          description: Merchant not found in current ownership scope
+        '422':
+          description: EXPORT_LIMIT_EXCEEDED, application/json; narrow filters; no
+            attachment header
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
