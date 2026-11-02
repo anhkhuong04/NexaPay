@@ -45,6 +45,7 @@ public class SecurityConfiguration {
       HttpSecurity http,
       ApiErrors errors,
       Clock clock,
+      AdminAccess adminAccess,
       HttpSessionSecurityContextRepository context,
       HttpSessionCsrfTokenRepository csrf)
       throws Exception {
@@ -61,6 +62,22 @@ public class SecurityConfiguration {
                     .permitAll()
                     .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/checkout/*")
                     .permitAll()
+                    .requestMatchers("/api/v1/console/**")
+                    .access(
+                        (auth, requestContext) -> {
+                          if (!(auth.get().getPrincipal()
+                              instanceof vn.nexapay.shared.ActorPrincipal actor))
+                            return new org.springframework.security.authorization
+                                .AuthorizationDecision(false);
+                          try {
+                            adminAccess.requireCurrentAdmin(actor.id());
+                            return new org.springframework.security.authorization
+                                .AuthorizationDecision(true);
+                          } catch (vn.nexapay.shared.ApiFailure ex) {
+                            return new org.springframework.security.authorization
+                                .AuthorizationDecision(false);
+                          }
+                        })
                     .requestMatchers("/api/**")
                     .authenticated()
                     .anyRequest()

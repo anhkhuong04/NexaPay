@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info: {title: NexaPay Console Access and Wallet Operations, version: 1.0.0}
+servers: [{url: /api/v1}]
+security: [{session: []}]
+paths:
+  /console/access:
+    get:
+      operationId: currentConsoleAccess
+      responses:
+        '200': {description: Current ACTIVE user with ADMIN DB role; cached principal roles are insufficient}
+        '401': {description: Unauthenticated}
+        '403': {description: Current ADMIN required}
+  /console/users:
+    get:
+      operationId: consoleUsers
+      parameters:
+        - {in: query, name: q, schema: {type: string, maxLength: 160}, description: Up to80 Unicode code points; literal name substring or exact user/wallet UUID}
+        - {in: query, name: status, schema: {type: string, enum: ['', ACTIVE, DISABLED]}}
+        - {in: query, name: walletStatus, schema: {type: string, enum: ['', ACTIVE, LOCKED]}}
+        - {in: query, name: limit, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+        - {in: query, name: cursor, schema: {type: string, maxLength: 200}}
+      responses:
+        '200': {description: 'Audited bounded page {items:[{id,displayName,status,createdAt}],nextCursor}; no email/password hashes'}
+        '400': {description: Invalid filters/cursor/page}
+        '401': {description: Unauthenticated}
+        '403': {description: Current ADMIN required}
+  /console/users/{id}:
+    get:
+      operationId: consoleUserDetail
+      parameters: [{in: path, name: id, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: 'Audited detail with wallets [{id,merchantId,currency,status,availableBalance}]; money string, no edit balance capability'}
+        '401': {description: Unauthenticated}
+        '403': {description: Current ADMIN required}
+        '404': {description: User not found}
+  /console/wallets/{id}/status:
+    post:
+      operationId: changeWalletStatus
+      description: Current ADMIN and CSRF required. DB capability locks the customer account, rechecks ADMIN/reason, changes status and appends audit atomically. System accounts cannot be targets.
+      parameters: [{in: path, name: id, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expectedStatus, status, reason]
+              properties:
+                expectedStatus: {type: string, enum: [ACTIVE, LOCKED]}
+                status: {type: string, enum: [ACTIVE, LOCKED]}
+                reason: {type: string, minLength: 1, maxLength: 500, description: NFC/trim; no control characters; code-point length}
+      responses:
+        '200': {description: 'Result {walletId,status,changed}; same status is a no-op without a transition audit'}
+        '400': {description: Validation error}
+        '401': {description: Unauthenticated}
+        '403': {description: Current ADMIN/CSRF required}
+        '404': {description: Wallet not found}
+        '409': {description: WALLET_STATUS_CONFLICT; refresh and review again}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: JSESSIONID}

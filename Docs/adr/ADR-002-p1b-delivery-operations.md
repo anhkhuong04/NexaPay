@@ -18,3 +18,5 @@
 ## Hệ quả
 
 At-least-once đòi durable dedup và fenced ack, không exactly-once HTTP. Cấp ADMIN cần operator có DB owner connection riêng; không seed credentials. Background delivery lỗi không rollback money đã commit. Thay đổi policy sau này phải version/change log tương ứng; tests và evidence nằm trong slice plans.
+
+**Implementation detail02:** Narrow DB wallet-status capability cũng kiểm tra current ADMIN, reason và append audit, chặn raw runtime calls bỏ audit. Audit dùng clock_timestamp sau lock, không CURRENT_TIMESTAMP của lúc transaction bắt đầu chờ; race test yêu cầu phản ánh đúng thứ tự money/lock.

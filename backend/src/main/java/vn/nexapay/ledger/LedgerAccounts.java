@@ -8,9 +8,36 @@ import vn.nexapay.shared.ApiFailure;
 @Service
 public class LedgerAccounts {
   private final LedgerAccountRepository repository;
+  private final org.springframework.jdbc.core.JdbcTemplate db;
 
-  public LedgerAccounts(LedgerAccountRepository repository) {
+  public LedgerAccounts(
+      LedgerAccountRepository repository, org.springframework.jdbc.core.JdbcTemplate db) {
     this.repository = repository;
+    this.db = db;
+  }
+
+  public record StatusResult(String status, boolean changed) {}
+
+  @Transactional(propagation = Propagation.MANDATORY)
+  public StatusResult changeStatus(
+      UUID actor, UUID wallet, String expected, String target, String reason, String correlation) {
+    var rows =
+        db.query(
+            "SELECT * FROM change_customer_wallet_status(?,?,?,?,?,?)",
+            (r, n) -> {
+              if (r.getBoolean("conflict"))
+                throw new ApiFailure(
+                    409, "WALLET_STATUS_CONFLICT", "Trạng thái ví đã thay đổi. Hãy tải lại.");
+              return new StatusResult(r.getString("status"), r.getBoolean("changed"));
+            },
+            wallet,
+            expected,
+            target,
+            actor,
+            reason,
+            correlation);
+    if (rows.isEmpty()) throw new ApiFailure(404, "WALLET_NOT_FOUND", "Không tìm thấy ví.");
+    return rows.getFirst();
   }
 
   public record Snapshot(String status, long balance) {}

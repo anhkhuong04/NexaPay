@@ -144,7 +144,7 @@ public class AuthController {
   private Session summary(ActorPrincipal actor, HttpSession session) {
     Instant start = (Instant) session.getAttribute(SessionExpiryFilter.AUTHENTICATED_AT);
     UUID merchantId = merchants.membership(actor.id()).orElse(null);
-    List<String> roles = new ArrayList<>(actor.roles());
+    List<String> roles = new ArrayList<>(identity.currentRoles(actor.id()));
     if (merchantId != null && !roles.contains("MERCHANT")) roles.add("MERCHANT");
     return new Session(
         actor.id(), List.copyOf(roles), start, start.plus(Duration.ofHours(8)), merchantId);

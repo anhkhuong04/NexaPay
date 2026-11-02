@@ -46,6 +46,15 @@ public class IdentityService implements UserDetailsService {
           Map.of("password", "Mật khẩu không hợp lệ"));
   }
 
+  @Transactional(readOnly = true)
+  public java.util.List<String> currentRoles(java.util.UUID actor) {
+    return users
+        .findById(actor)
+        .filter(UserEntity::active)
+        .orElseThrow(() -> new ApiFailure(401, "UNAUTHENTICATED", "Vui lòng đăng nhập lại."))
+        .roles();
+  }
+
   @Override
   @Transactional(readOnly = true)
   public UserDetails loadUserByUsername(String email) {
