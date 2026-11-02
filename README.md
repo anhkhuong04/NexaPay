@@ -264,3 +264,14 @@ P1b notification/webhook/Console/CSV chưa thuộc increment này.
 ## Kế hoạch tiếp theo: P1b — Operations & Delivery
 
 Toàn phase đã được phân tích thành sáu slice trong [P1b roadmap](<Implementation Plan/P1b-00-operations-delivery-roadmap.md>): outbox/notification → Console access/lock ví → webhook/recovery → investigation/audit → CSV → release readiness. P1b-01 đã **implemented/tested local: 97 backend/53 unit/4 E2E**; toàn phase chưa đóng DoD, P1b-02 đang triển khai. Nền outbox/inbox ở [P1b-01](<Implementation Plan/P1b-01-outbox-notifications.md>). Giữ P1a evidence ở trên; chưa triển khai mock bank P1c hoặc public demo.
+
+
+### P1b-02 Console local
+
+P1b-02 đã có current ADMIN guard, tra cứu user/wallet và lock/unlock có reason/audit atomic. Không có default admin hoặc web API cấp quyền. Tạo tài khoản demo bình thường trước, lấy userId từ session, rồi operator có owner connection chạy script với target/action/reason/operator tường minh:
+
+```powershell
+Get-Content infra/admin-access.sql -Raw | docker compose --env-file .env -f infra/compose.yaml exec -T db psql -U nexapay_owner -d nexapay -v 'target=REPLACE_WITH_USER_UUID' -v action=GRANT -v 'reason=Local portfolio operator' -v operator=local-operator
+```
+
+Thay action bằng REVOKE để thu hồi; session cũ bị server từ chối ngay sau commit. Role thay đổi không cấp tiền hoặc bỏ ownership ở Wallet/Business. Test suite frontend dùng2 workers; Console dialog tests mô phỏng geometry JSDOM, browser kiểm focus thật. Raw axe reports giữ nguyên và phân loại riêng direct-body Tabster focus proxies theo [giới hạn đã ghi](Docs/ui/P1b-02-console-wallet-wireframes.md).

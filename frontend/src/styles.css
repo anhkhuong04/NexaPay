@@ -1647,3 +1647,31 @@ strong {
 .notification-actions a {
   color: var(--colorBrandForeground1);
 }
+
+@media (max-width: 640px) {
+  .app-header {
+    height: auto;
+    min-height: 66px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    row-gap: 12px;
+  }
+  .header-account {
+    flex-wrap: wrap;
+  }
+}
+
+.console-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+.console-wallets {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.console-wallets code {
+  overflow-wrap: anywhere;
+}

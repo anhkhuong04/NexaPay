@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** PLANNED / NOT IMPLEMENTED.
+**Trạng thái:** IMPLEMENTED local — backend110 passed, frontend57 passed, Console2/2 desktop-mobile E2E. Expanded admin/money race matrix đóng ở06.
 
 **Goal:** ADMIN có quyền hiện tại được tra cứu user/wallet và khóa/mở ví có reason/audit; user thông thường không truy cập Console.
 
@@ -39,29 +39,38 @@ Constraints/commands từ master. Không tự cấp ADMIN qua signup/env email m
 
 ## Task 1 — Provisioning và current-role authorization
 
-- [ ] Chốt offline security contract/decision: owner-only script chạy bằng owner connection riêng, target UUID/action GRANT|REVOKE/reason/operatorRef tường minh; default disabled, không credential mặc định hoặc role setter web API. Tạo ADMIN không cấp tiền, không bỏ checks ownership. Runtime DB user không được chạy provisioning capability.
-- [ ] Audit offline operation có SYSTEM actor + operatorRef từ trusted runbook; user HTTP mutations dùng USER/actor_id thật. Migration giữ old audit rows hợp lệ USER, chỉ cho null actor_id khi SYSTEM, không update/delete audit. Không lấy actor từ browser body.
-- [ ] RED `AdminAccessIntegrationTest.anonymousUserMerchantDenied`, `signupCannotSupplyAdminRole`, `revokedAdminSessionIsDenied`, `inactiveAdminIsDenied`, `bootstrapRequiresOwnerAndExplicitTarget`, `grantRevokeAndAuditCommitTogether` trên PostgreSQL/app-role; test forged role/body/query không đổi quyền.
-- [ ] Implement current-role guard, API403 JSON, session summary và offline script transactional/audited; protect owner credentials không đưa vào application runtime/profile/SPA/CI log. Script validate action/UUID trước mutation, chạy lại không nhân role, ghi outcome/no-op rõ. Baseline app role đang có INSERT user_roles cho signup: migration phải chặn runtime INSERT ADMIN bằng DB guard/capability owner-only mà vẫn cho registration INDIVIDUAL và merchant membership hiện hữu; không chỉ ẩn endpoint rồi claim raw SQL bị chặn.
-- [ ] GREEN targeted `AdminAccessIntegrationTest,IdentityWalletIntegrationTest,IdentityPolicyTest,ArchitectureTest`; xác nhận app role bị DB từ chối role-management path. Commit `feat(identity): enforce current admin access with audited provisioning`.
+- [x] Chốt offline security contract/decision: owner-only script chạy bằng owner connection riêng, target UUID/action GRANT|REVOKE/reason/operatorRef tường minh; default disabled, không credential mặc định hoặc role setter web API. Tạo ADMIN không cấp tiền, không bỏ checks ownership. Runtime DB user không được chạy provisioning capability.
+- [x] Audit offline operation có SYSTEM actor + operatorRef từ trusted runbook; user HTTP mutations dùng USER/actor_id thật. Migration giữ old audit rows hợp lệ USER, chỉ cho null actor_id khi SYSTEM, không update/delete audit. Không lấy actor từ browser body.
+- [x] RED `AdminAccessIntegrationTest.anonymousUserMerchantDenied`, `signupCannotSupplyAdminRole`, `revokedAdminSessionIsDenied`, `inactiveAdminIsDenied`, `bootstrapRequiresOwnerAndExplicitTarget`, `grantRevokeAndAuditCommitTogether` trên PostgreSQL/app-role; test forged role/body/query không đổi quyền.
+- [x] Implement current-role guard, API403 JSON, session summary và offline script transactional/audited; protect owner credentials không đưa vào application runtime/profile/SPA/CI log. Script validate action/UUID trước mutation, chạy lại không nhân role, ghi outcome/no-op rõ. Baseline app role đang có INSERT user_roles cho signup: migration phải chặn runtime INSERT ADMIN bằng DB guard/capability owner-only mà vẫn cho registration INDIVIDUAL và merchant membership hiện hữu; không chỉ ẩn endpoint rồi claim raw SQL bị chặn.
+- [x] GREEN targeted `AdminAccessIntegrationTest,IdentityWalletIntegrationTest,IdentityPolicyTest,ArchitectureTest`; xác nhận app role bị DB từ chối role-management path. Commit `feat(identity): enforce current admin access with audited provisioning`.
 
 ## Task 2 — Narrow wallet status operation
 
-- [ ] RED `WalletAdministrationIntegrationTest.lockAndAuditAreAtomic`, `appCannotEditBalanceOrSystemStatus`, `staleStatusAndBlankReasonRejected`, `noOpDoesNotInventTransition`; assert ledger entries/balance/quota không đổi vì lock/unlock, audit có before/after/reason/correlation.
+- [x] RED `WalletAdministrationIntegrationTest.lockAndAuditAreAtomic`, `appCannotEditBalanceOrSystemStatus`, `staleStatusAndBlankReasonRejected`, `noOpDoesNotInventTransition`; assert ledger entries/balance/quota không đổi vì lock/unlock, audit có before/after/reason/correlation.
 - [ ] RED concurrency: `lockVersusFundingTransferPaymentRefundSerializes`, dùng latches/DB locks deterministic; command đã giữ account lock được commit trước, admin chờ rồi lock; admin giữ lock trước thì command mới thấy LOCKED. Test payer LOCKED vẫn nhận refund gốc, merchant LOCKED không refund mới; incoming P2P/payment vào ví LOCKED theo BR-05 bị từ chối, không trộn với refund exception.
-- [ ] Implement account status capability chỉ PERSONAL/MERCHANT, safe definer/search_path/revoke PUBLIC nếu dùng DB function; chỉ được đổi status dưới row lock, không grant general UPDATE ledger_accounts. Wallet API resolve wallet/account, sorted account rule nếu hơn một account, status+audit cùng transaction.
-- [ ] Implement users/wallet search/detail read model, bounded input/page, minimal/masked identity fields; guard application API. Audit authorized sensitive detail/investigation reads; failed read không làm lộ existence cho user không quyền.
-- [ ] GREEN targeted `WalletAdministrationIntegrationTest` + money integration/MM regression và `ArchitectureTest`, raw SQL permission assertions trên app role. Commit `feat(administration): add audited wallet lock operations`.
+- [x] Implement account status capability chỉ PERSONAL/MERCHANT, safe definer/search_path/revoke PUBLIC nếu dùng DB function; chỉ được đổi status dưới row lock, không grant general UPDATE ledger_accounts. Wallet API resolve wallet/account, sorted account rule nếu hơn một account, status+audit cùng transaction.
+- [x] Implement users/wallet search/detail read model, bounded input/page, minimal/masked identity fields; guard application API. Audit authorized sensitive detail/investigation reads; failed read không làm lộ existence cho user không quyền.
+- [x] GREEN targeted `WalletAdministrationIntegrationTest` + money integration/MM regression và `ArchitectureTest`, raw SQL permission assertions trên app role. Commit `feat(administration): add audited wallet lock operations`.
 
 ## Task 3 — Console users/wallet UI
 
-- [ ] Wireframe states: forbidden/401/loading/empty/not-found/stale409/locked; lock/unlock dialog hiển thị wallet/current status và reason bắt buộc, explicit confirm. Không có edit balance hoặc account-disable feature.
-- [ ] RED `ConsoleUsersPage.test.tsx`: role transition removes Console/cache, required reason, failed mutation không đổi badge, stale status refetch, request body không chứa actor/role; implement typed Console APIs/layout/routes.
-- [ ] E2E `console-access.spec.ts`: provisioning fixture bằng owner tooling riêng trong disposable test data, user403 vs ADMIN access, missing CSRF403, revoke active session, lock/re-auth/history, two admins stale expectedStatus. Không thêm test-only production role endpoint.
-- [ ] Chạy frontend checks/targeted E2E + backend verify; PB-07/08/11 evidence, cập nhật security/runbook/API/UI/plan. Commit `feat(web): add admin wallet operations console`.
+- [x] Wireframe states: forbidden/401/loading/empty/not-found/stale409/locked; lock/unlock dialog hiển thị wallet/current status và reason bắt buộc, explicit confirm. Không có edit balance hoặc account-disable feature.
+- [x] RED `ConsoleUsersPage.test.tsx`: role transition removes Console/cache, required reason, failed mutation không đổi badge, stale status refetch, request body không chứa actor/role; implement typed Console APIs/layout/routes.
+- [x] E2E `console-access.spec.ts`: provisioning fixture bằng owner tooling riêng trong disposable test data, user403 vs ADMIN access, missing CSRF403, revoke active session, lock/re-auth/history, two admins stale expectedStatus. Không thêm test-only production role endpoint.
+- [x] Chạy frontend checks/targeted E2E + backend verify; PB-07/08/11 evidence, cập nhật security/runbook/API/UI/plan. Commit `feat(web): add admin wallet operations console`.
 
 ## Exit / handoff
 
 - [ ] Role/bootstrap decision đã record đúng source; Console guard tái dùng được cho03/04, không dựa frontend hoặc cached authorities.
 - [ ] PB-07/08 đạt, lock đúng money policy và DB guards; MM-01–09 vẫn đúng.
 - [ ] UI/README không claim transaction/audit full Console đã có; phạm vi đó ở04. Ghi evidence/commit và các checks chưa chạy.
+
+## Execution evidence — 02/11/2026
+
+- `736fe0d`: current-role guard ở filter và application entry points, owner-only grant/revoke + immutable SYSTEM audit, runtime ADMIN INSERT guard, narrow wallet status+audit capability, owned Console queries. Full `verify`: **110 passed,0 failures/errors/skips**; focus group42 passed trước đó.
+- Funding/admin race RED→GREEN: CURRENT_TIMESTAMP đặt audit ở đầu transaction trước thời gian chờ; dùng clock_timestamp sau lock để ghi thứ tự thực. Audit insert failure rollback status, stale409, no-op không ghi transition, balance/journal không đổi bởi lock.
+- Frontend full lint/unit/build: **57 tests passed**. Focus regression sau đó: focused4 tests/lint/build pass; reason draft không mất khi background permission refetch, failed lock không optimistic status.
+- Connected Console2/2 desktop/mobile passed trên Compose18082/V8→V9 retained volume, actual owner provisioning script, user403, lock/funding refusal, CSRF403, stale409, revoked session403,320px, initial focus/Tab trap/focus return. Notification4/4 và header320 overflow/containment regression cũng passed trên bản runtime trước đó.
+- Unit geometry fixture mô phỏng visible layout cho Tabster trong JSDOM; Vitest2 workers giảm resource contention, không tăng timeout hay nới assertions. Raw axe reports retained: chỉ direct-body Tabster sentinel finding được phân loại upstream-only; application findings phải0, xem wireframe links Microsoft#288/#601.
+- Còn06: mở rộng race ADMIN với accepted transfer/payment/refund, final clean migration/restart/full-suite/CI evidence; không claim P1b DoD hoặc WCAG certification.

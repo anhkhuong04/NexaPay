@@ -68,6 +68,13 @@ test("funding notification is owned, readable and accessible", async ({
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(320);
+  const headerBounds = await page.locator(".app-header").boundingBox();
+  const logoutBounds = await page
+    .getByRole("button", { name: "Đăng xuất", exact: true })
+    .boundingBox();
+  expect(headerBounds!.y + headerBounds!.height).toBeGreaterThanOrEqual(
+    logoutBounds!.y + logoutBounds!.height,
+  );
   await page.screenshot({
     path: testInfo.outputPath("inbox-320.png"),
     fullPage: true,

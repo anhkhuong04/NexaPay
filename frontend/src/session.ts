@@ -25,6 +25,7 @@ export function makeQueryClient() {
 }
 export const sessionOptions = queryOptions({
   queryKey: ["session"],
+  refetchInterval: 30000,
   queryFn: async ({ signal }): Promise<Session | null> => {
     try {
       return await api.session(signal);
@@ -70,6 +71,7 @@ export function safeReturnTo(value: unknown) {
     ([
       "/business/payment-requests",
       "/business/payment-requests/new",
+      "/console/users",
       "/business/transactions",
       "/business/notifications",
       "/app/notifications",

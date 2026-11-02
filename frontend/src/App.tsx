@@ -1,3 +1,5 @@
+import { ConsoleLayout } from "./ConsoleLayout";
+import { ConsoleUsersPage } from "./ConsoleUsersPage";
 import { NotificationPage, NotificationBadge } from "./NotificationPages";
 import { RefundPage } from "./RefundPages";
 import { CheckoutPage } from "./CheckoutPage";
@@ -425,10 +427,16 @@ function Protected() {
 }
 
 function AppShell({ session }: { session: Session }) {
+  const consoleWorkspace = useLocation().pathname.startsWith("/console");
+  const hasAdmin = session.roles.includes("ADMIN");
   const business = useLocation().pathname.startsWith("/business");
   const client = useQueryClient();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
+  useEffect(() => {
+    if (!hasAdmin)
+      client.removeQueries({ queryKey: ["console", session.userId] });
+  }, [client, hasAdmin, session.userId]);
   const [error, setError] = useState("");
   const profile = useQuery({
     queryKey: ["profile", session.userId, "personal"],
@@ -461,11 +469,23 @@ function AppShell({ session }: { session: Session }) {
           >
             Doanh nghiệp
           </NavLink>
+          {hasAdmin && <NavLink to="/console/users">Console</NavLink>}
         </nav>
         <div className="workspace-label">
-          {business ? "DOANH NGHIỆP" : "VÍ CÁ NHÂN"}
+          {consoleWorkspace
+            ? "VẬN HÀNH"
+            : business
+              ? "DOANH NGHIỆP"
+              : "VÍ CÁ NHÂN"}
         </div>
-        {business ? (
+        {consoleWorkspace ? (
+          <nav aria-label="Console">
+            <NavLink to="/console/users">
+              <Person24Regular aria-hidden />
+              Người dùng và ví
+            </NavLink>
+          </nav>
+        ) : business ? (
           <nav aria-label="Doanh nghiệp">
             <NavLink to="/business/overview">
               <Home24Regular aria-hidden />
@@ -529,11 +549,17 @@ function AppShell({ session }: { session: Session }) {
       <div className="app-body">
         <header className="app-header">
           <span className="app-section">
-            {business ? "Doanh nghiệp" : "Ví cá nhân"}{" "}
+            {consoleWorkspace
+              ? "Console"
+              : business
+                ? "Doanh nghiệp"
+                : "Ví cá nhân"}{" "}
             <span className="header-demo">Demo</span>
           </span>
           <div className="header-account">
-            <NotificationBadge session={session} business={business} />
+            {!consoleWorkspace && (
+              <NotificationBadge session={session} business={business} />
+            )}
             <span className="avatar" aria-hidden>
               {profile.data?.displayName.charAt(0).toUpperCase() ?? "N"}
             </span>
@@ -833,6 +859,13 @@ export function App() {
         <Route path="/auth" element={<AuthLayout />}>
           <Route path="sign-in" element={<SignIn />} />
           <Route path="sign-up" element={<SignUp />} />
+        </Route>
+        <Route path="/console" element={<Protected />}>
+          <Route element={<ConsoleLayout />}>
+            <Route index element={<Navigate to="users" replace />} />
+            <Route path="users" element={<ConsoleUsersPage />} />
+            <Route path="users/:id" element={<ConsoleUsersPage />} />
+          </Route>
         </Route>
         <Route path="/business" element={<Protected />}>
           <Route path="notifications" element={<NotificationPage />} />
