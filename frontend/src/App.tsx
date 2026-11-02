@@ -1,3 +1,4 @@
+import { DeliveryPage } from "./DeliveryPages";
 import { ConsoleLayout } from "./ConsoleLayout";
 import { ConsoleUsersPage } from "./ConsoleUsersPage";
 import { NotificationPage, NotificationBadge } from "./NotificationPages";
@@ -480,6 +481,7 @@ function AppShell({ session }: { session: Session }) {
         </div>
         {consoleWorkspace ? (
           <nav aria-label="Console">
+            <NavLink to="/console/deliveries">Delivery</NavLink>
             <NavLink to="/console/users">
               <Person24Regular aria-hidden />
               Người dùng và ví
@@ -487,6 +489,9 @@ function AppShell({ session }: { session: Session }) {
           </nav>
         ) : business ? (
           <nav aria-label="Doanh nghiệp">
+            <NavLink to="/business/webhook-deliveries">
+              Delivery webhook
+            </NavLink>
             <NavLink to="/business/overview">
               <Home24Regular aria-hidden />
               Tổng quan doanh nghiệp
@@ -863,11 +868,15 @@ export function App() {
         <Route path="/console" element={<Protected />}>
           <Route element={<ConsoleLayout />}>
             <Route index element={<Navigate to="users" replace />} />
+            <Route path="deliveries" element={<DeliveryPage />} />
+            <Route path="deliveries/:id" element={<DeliveryPage />} />
             <Route path="users" element={<ConsoleUsersPage />} />
             <Route path="users/:id" element={<ConsoleUsersPage />} />
           </Route>
         </Route>
         <Route path="/business" element={<Protected />}>
+          <Route path="webhook-deliveries" element={<DeliveryPage />} />
+          <Route path="webhook-deliveries/:id" element={<DeliveryPage />} />
           <Route path="notifications" element={<NotificationPage />} />
           <Route index element={<Navigate to="overview" replace />} />
           <Route

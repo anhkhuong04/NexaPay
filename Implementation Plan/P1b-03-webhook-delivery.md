@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** IN PROGRESS — signed receiver/contract implemented,16 targeted backend tests passed; dispatcher/operator recovery/UI chưa hoàn tất.
+**Trạng thái:** IMPLEMENTED LOCALLY — receiver/HTTP worker/owned queries/audited retry/UI; release recovery/migration and complete acceptance matrix remain in06.
 
 **Goal:** Merchant quan sát được delivery, receiver xác thực/dedup, operator phục hồi FAILED delivery mà không tạo thêm payment/refund.
 
@@ -22,7 +22,7 @@ Lease30s, HTTP5s, HMAC-SHA256, tolerance5m, 8 attempts baseline; chốt anchor n
 
 ## File map và interfaces
 
-- Tạo backend `notification/webhook/WebhookConsumer.java`, `WebhookDispatcher.java`, `WebhookStore.java`, `WebhookSigner.java`, `WebhookPolicy.java`, `DeliveryController.java` cùng DTOs; public façades `notification/DeliveryQueries.java`, `notification/DeliveryOperations.java` cho03/04, implementation/store nằm trong webhook nội bộ.
+- Tạo backend `notification/webhook/WebhookTransport.java`, `WebhookDispatcher.java`, `notification/OutboxStore.java`, `WebhookSigner.java`, `WebhookPolicy.java`, `DeliveryController.java` cùng DTOs; public façades `notification/DeliveryQueries.java`, `notification/DeliveryOperations.java` cho03/04, implementation/store nằm trong webhook nội bộ.
 - Tạo `notification/webhook/receiver/DemoWebhookController.java`, `DemoWebhookReceiver.java`; receiver durable inbox/projection migration, tests `WebhookIntegrationTest.java`, `DemoWebhookReceiverIntegrationTest.java`; update outbox/architecture tests.
 - Sửa SecurityConfiguration cho **duy nhất signed receiver POST** nếu chọn same-artifact contract; receiver rate/body limits và generic invalid-signature response. Không miễn session/CSRF cho deliveries/retry/money routes.
 - Tạo frontend `delivery.ts`, `DeliveryPages.tsx`, `DeliveryPages.test.tsx`, `e2e/webhook-delivery.spec.ts`; sửa App/session/SPA fallback. Tạo `Docs/api/p1b-03.openapi.yaml`, `Docs/api/p1b-webhook-events.md`, `Docs/ui/P1b-03-delivery-wireframes.md`.
@@ -74,3 +74,10 @@ Tái dùng `outbox_dispatches`/`dispatch_attempts` làm authoritative delivery c
 ## Receiver evidence — 02/11/2026
 
 V9 migration + signature-first receiver: RED5→GREEN15 (receiver5/outbox4/lease3/architecture3). Schema overflow regression schemaVersion4294967297 produced400-vs200 RED; canConvertToInt validation fixes it. Latest targeted verify **16 passed,0 failed/errors/skips**, including numeric coercion/8192 byte cap. Incoming signed receipt/dedup/conflict log/version projection changes no ledger; exact POST session/CSRF exception only. Runtime V9 applied with webhook disabled; migration immutable from this point. Dispatch/retry/owner Console views remain next tasks; no claim P1b-03 Done.
+
+## Delivery evidence — 03/11/2026
+
+- HTTP transport checkpoint20/20 passed (Webhook4, receiver6, outbox4, lease3, architecture3). Real deadline5s, redirect not followed,8 failures, stable bytes/new timestamp and receiver dedup after missing ACK.
+- Delivery API RED4→GREEN17 including transport/receiver/architecture; expanded real PostgreSQL delivery6/policy2/architecture3 **11/11 passed**, no skips. Concurrent manual recovery creates one cycle/audit, audit failure rolls back, CSRF/live role/merchant isolation and paginated attempts enforced. An expanded fixture assertion initially used paymentId at wrong response level; corrected to existing result.paymentId, no production behavior changed.
+- Frontend RED2→GREEN2; lint and production build passed. Real Compose signed receiver enabled explicitly by environment, existing volume retained. Connected `webhook-delivery.spec.ts`: **2/2 desktop/mobile passed**, payment and refund DELIVERED, owned404, Console current role/revoke, refresh,320px screenshot visually inspected and full axe zero findings on these non-modal screens. First run failed only because it expected service-specific403 wording instead of the global security error; corrected assertion to actual denied alert.
+- Existing schema V9 unchanged. No historical webhook backfill and no new money on recovery. API and local config committed with frontend milestone. Full P1b backend/frontend regression, process restart and manual recovery UI journey remain release06 gates; no public-host verification claimed.

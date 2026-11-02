@@ -153,3 +153,5 @@ Smoke script tự quản lý JAR ở18081, DB theo `.env`; tránh xung đột ap
 - [ ] P1b-06 verified; P1b DoD closed.
 
 Chỉ đánh dấu slice/gate VERIFIED khi có command, exit/result, commit/runtime và hạn chế thực tế. Không dùng các số test P1a làm evidence P1b. Task nên bắt đầu tiếp theo là **P1b-01**, không phải mock bank P1c.
+
+Execution 03/11/2026: P1b-03 receiver/transport/scoped delivery APIs/audited recovery/UI implemented locally; transport20, expanded delivery11 and connected desktop/mobile2 passed. P1b-04 investigation started; full release gates remain open in06.
