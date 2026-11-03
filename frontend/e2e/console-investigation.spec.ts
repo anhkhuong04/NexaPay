@@ -115,6 +115,14 @@ test("Console follows actual results journals events and investigation audit", a
         })
         .first(),
     ).toBeVisible();
+    await page.goto(
+      `/console/audit?actorId=${op}&action=CONSOLE_TRANSACTIONS_QUERIED`,
+    );
+    await expect(
+      page.getByText(`transactionId: ${paid.result.paymentId}`, {
+        exact: true,
+      }),
+    ).toBeVisible();
     await page.setViewportSize({ width: 320, height: 800 });
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth))

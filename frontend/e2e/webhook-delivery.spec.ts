@@ -95,7 +95,22 @@ test("owned payment/refund deliveries reach the signed receiver and Console", as
       body: JSON.stringify(axe),
       contentType: "application/json",
     });
-    expect(axe.violations).toEqual([]);
+    // Vendor-only focus redirects: microsoft/tabster#288/#601. Preserve raw report.
+    const applicationViolations = axe.violations.filter(
+      (v) =>
+        !(
+          v.id === "aria-hidden-focus" &&
+          v.nodes.every(
+            (n) =>
+              n.html.startsWith("<i ") &&
+              n.html.includes("data-tabster-dummy=") &&
+              n.target.length === 1 &&
+              typeof n.target[0] === "string" &&
+              /^i:nth-child\(\d+\)$/.test(n.target[0]),
+          )
+        ),
+    );
+    expect(applicationViolations).toEqual([]);
     role(operator, "REVOKE");
     operator = "";
     await page.reload();
