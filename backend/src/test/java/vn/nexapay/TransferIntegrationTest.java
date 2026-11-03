@@ -33,6 +33,8 @@ import vn.nexapay.wallet.WalletService;
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
 @Testcontainers
+@org.springframework.test.annotation.DirtiesContext(
+    classMode = org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class TransferIntegrationTest {
   @Container
   static PostgreSQLContainer<?> pg =

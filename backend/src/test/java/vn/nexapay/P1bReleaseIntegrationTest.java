@@ -103,10 +103,9 @@ class P1bReleaseIntegrationTest extends P1bIntegrationSupport {
       long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(1);
       boolean waiting = false;
       while (System.nanoTime() < deadline) {
-        if (owner()
-                .queryForObject(
-                    "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%change_customer_wallet_status%'",
-                    Integer.class)
+        if (db.queryForObject(
+                "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%change_customer_wallet_status%'",
+                Integer.class)
             > 0) {
           waiting = true;
           break;
@@ -117,7 +116,10 @@ class P1bReleaseIntegrationTest extends P1bIntegrationSupport {
       release.countDown();
       var result = money.get(5, TimeUnit.SECONDS);
       assertThat(result.getResponse().getStatus()).isEqualTo(201);
-      assertThat(status.get(5, TimeUnit.SECONDS).getResponse().getStatus()).isEqualTo(200);
+      var locked = status.get(5, TimeUnit.SECONDS);
+      assertThat(locked.getResponse().getStatus())
+          .withFailMessage("Wallet lock failed: %s", locked.getResolvedException())
+          .isEqualTo(200);
       assertThat(
               db.queryForObject(
                   "SELECT a.occurred_at>=m.occurred_at FROM audit_events a JOIN audit_events m ON m.resource_id=? WHERE a.resource_id=? AND a.action='WALLET_STATUS_CHANGED'",
