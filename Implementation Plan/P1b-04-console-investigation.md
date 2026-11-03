@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** IMPLEMENTED LOCALLY — query/audit/overview/UI with PostgreSQL and connected desktop/mobile evidence; release06 expanded matrix pending.
+**Trạng thái:** VERIFIED LOCAL — final backend157/157, frontend70/70, connected desktop/mobile60/60, packaged restart passed; remote CI gate theo P1b-06 còn mở.
 
 **Goal:** ADMIN tra cứu được user/wallet/transaction, lần theo journal/audit/delivery và thấy overview dựa trên dữ liệu thật.
 
@@ -40,27 +40,32 @@
 
 ## Task 1 — Query contracts, authorization và audit access
 
-- [ ] Chốt OpenAPI filters/error/cursor semantics, UTC [from,to), canonical operation/attempt ID mapping; query input bound và indexed scope. Overview là số đo theo window, không hứa real-time snapshot giữa nhiều requests.
-- [ ] RED `ConsoleInvestigationIntegrationTest.filtersFindFundingTransferPaymentAttemptAndRefund`, `failedAttemptHasNoInventedCapture`, `journalEventAuditLinksMatchSource`, `stableCursorWithEqualTimes`, `revokedAdminAndForgedScopeDenied`; seed bằng application commands, không seed balances.
-- [ ] RED `ConsoleAuditIntegrationTest.investigationReadsProduceScopedAudit`, `auditSearchIsImmutableAndPaged`, `auditAccessDoesNotSelfLoop`, `sensitiveFieldsNeverAppear`; assert không password/hash/cookie/raw idempotency key/HMAC secret/raw unsafe payload. Record authorized query access một lần/request bằng query shape/IDs tối thiểu, không full user search text hoặc results snapshot.
-- [ ] Implement service guard trước query và explicit audit-write transaction boundary. Audit list lấy snapshot kết quả rồi append access event; không recursively gọi audit search để ghi chính nó, không dùng readOnly transaction chứa write. Unauthorized reads không chạy privileged query.
-- [ ] Implement DTO/read model joins/overview, indexes cần thiết; journal read-only, không expose MoneyPostingService vào Console. GREEN targeted classes + ArchitectureTest/current security tests; backend verify. Commit `feat(administration): add audited transaction investigation queries`.
+- [x] Chốt OpenAPI filters/error/cursor semantics, UTC [from,to), canonical operation/attempt ID mapping; query input bound và indexed scope. Overview là số đo theo window, không hứa real-time snapshot giữa nhiều requests.
+- [x] RED `ConsoleInvestigationIntegrationTest.filtersFindFundingTransferPaymentAttemptAndRefund`, `failedAttemptHasNoInventedCapture`, `journalEventAuditLinksMatchSource`, `stableCursorWithEqualTimes`, `revokedAdminAndForgedScopeDenied`; seed bằng application commands, không seed balances.
+- [x] RED `ConsoleAuditIntegrationTest.investigationReadsProduceScopedAudit`, `auditSearchIsImmutableAndPaged`, `auditAccessDoesNotSelfLoop`, `sensitiveFieldsNeverAppear`; assert không password/hash/cookie/raw idempotency key/HMAC secret/raw unsafe payload. Record authorized query access một lần/request bằng query shape/IDs tối thiểu, không full user search text hoặc results snapshot.
+- [x] Implement service guard trước query và explicit audit-write transaction boundary. Audit list lấy snapshot kết quả rồi append access event; không recursively gọi audit search để ghi chính nó, không dùng readOnly transaction chứa write. Unauthorized reads không chạy privileged query.
+- [x] Implement DTO/read model joins/overview, indexes cần thiết; journal read-only, không expose MoneyPostingService vào Console. GREEN targeted classes + ArchitectureTest/current security tests; backend verify. Commit `feat(administration): add audited transaction investigation queries`.
 
 ## Task 2 — Console screens và integration
 
-- [ ] Wireframes loading/empty/error/403/404, filter validation/reset/pagination, masked user info; detail phân biệt business rejection, technical error logs và delivery failure. UI không ghi tiền failed chỉ vì webhook failed.
-- [ ] RED `ConsoleInvestigation.test.tsx`: filter/query key sync, cursor reset khi filter đổi, safe missing capture detail, role loss clears data, read-only journal và links hợp lệ. Implement Fluent tables/detail/timeline/forms/overview, semantic status/text labels, loading focus không nhảy tùy tiện.
-- [ ] Dùng components02/03 cho lock và retry; Console detail không bypass reason/current-role checks hoặc tạo backend mutation mới. Audit view không edit/delete/export controls ngoài baseline.
-- [ ] E2E `console-investigation.spec.ts`: tạo funding→transfer→payment→partial refund và failed attempt; ADMIN tìm theo ID/time/account, xem đúng journal/audit/event, follow delivery retry audit; ordinary user/merchant403. Keyboard/axe/320px/zoom/desktop/mobile; stale role/back/refresh không lộ cache.
-- [ ] Chạy frontend checks/targeted E2E/backend verify; record PB-07/09/11 evidence, exact fields/limits/UI states và commit `feat(web): add operations investigation and audit console`.
+- [x] Wireframes loading/empty/error/403/404, filter validation/reset/pagination, masked user info; detail phân biệt business rejection, technical error logs và delivery failure. UI không ghi tiền failed chỉ vì webhook failed.
+- [x] RED `ConsoleInvestigation.test.tsx`: filter/query key sync, cursor reset khi filter đổi, safe missing capture detail, role loss clears data, read-only journal và links hợp lệ. Implement Fluent tables/detail/timeline/forms/overview, semantic status/text labels, loading focus không nhảy tùy tiện.
+- [x] Dùng components02/03 cho lock và retry; Console detail không bypass reason/current-role checks hoặc tạo backend mutation mới. Audit view không edit/delete/export controls ngoài baseline.
+- [x] E2E `console-investigation.spec.ts`: tạo funding→transfer→payment→partial refund và failed attempt; ADMIN tìm theo ID/time/account, xem đúng journal/audit/event, follow delivery retry audit; ordinary user/merchant403. Keyboard/axe/320px/zoom/desktop/mobile; stale role/back/refresh không lộ cache.
+- [x] Chạy frontend checks/targeted E2E/backend verify; record PB-07/09/11 evidence, exact fields/limits/UI states và commit `feat(web): add operations investigation and audit console`.
 
 ## Exit / handoff
 
-- [ ] FR-AD01/02 và US-11 đủ search/filter/detail/audit/lock từ02, delivery investigation từ03, permission hiện tại.
-- [ ] Overview có dữ liệu thật, audit query bounded/immutable, không thêm advanced analytics hoặc admin export; P1b chưa đóng trước CSV/release gates.
+- [x] FR-AD01/02 và US-11 đủ search/filter/detail/audit/lock từ02, delivery investigation từ03, permission hiện tại.
+- [x] Overview có dữ liệu thật, audit query bounded/immutable, không thêm advanced analytics hoặc admin export; P1b chưa đóng trước CSV/release gates.
 
 ## Execution evidence — 03/11/2026
 
 Backend RED3→GREEN13 (investigation3/current-admin7/architecture3); expanded all-four-operation source linkage4 + architecture3 **7/7 passed**, no skipped tests. Rejected payment has attempt ID with no capture/journal, success journal2 legs/event/audit refs match, filters/cursor/current role/privacy and one audit-access event verified. Query detail retains latest100 audit references with moreAudit flag; full resource history uses paginated audit endpoint. Controller/service kept together per feature without redundant pass-through layers; no new money capability.
 
 UI initial RED2. Signed journal debit regression produced Invalid canonical VND; scoped signed-leg formatting fixed it while wallet amount validation remains unchanged. **3/3 focused UI passed**, lint/build passed; real Console E2E **2/2 desktop/mobile passed**, funding→P2P→payment/refund, rejected attempt, search/capture lookup/journal/event/audit, overview and refresh.320px screenshot visually inspected, full axe reports zero findings on these screens. Existing Console guard tests retain role-loss/cache guarantees. Further equal-time cursor, audit rollback/security matrix and full suites remain release06 checks.
+
+
+## Final local verification — 03/11/2026
+
+Toàn bộ code/harness ở `8b53a34`: backend157/157, frontend70/70, full desktop/mobile60/60, packaged restart PASS; xem [release matrix và giới hạn](P1b-06-release-readiness.md) cho command/artifact/MM-01–09. Remote GitHub Actions/public host NOT RUN; không đồng nghĩa toàn P1b đã đóng DoD. Tên file/method trong task là thiết kế ban đầu; assertions đã thực thi được map sang actual classes/process/E2E ở06, không claim đã chạy một method chỉ vì tên xuất hiện trong plan.

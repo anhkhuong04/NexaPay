@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** IMPLEMENTED LOCALLY — receiver/HTTP worker/owned queries/audited retry/UI; release recovery/migration and complete acceptance matrix remain in06.
+**Trạng thái:** VERIFIED LOCAL — final backend157/157, frontend70/70, connected desktop/mobile60/60, packaged restart passed; remote CI gate theo P1b-06 còn mở.
 
 **Goal:** Merchant quan sát được delivery, receiver xác thực/dedup, operator phục hồi FAILED delivery mà không tạo thêm payment/refund.
 
@@ -40,32 +40,32 @@ Lease30s, HTTP5s, HMAC-SHA256, tolerance5m, 8 attempts baseline; chốt anchor n
 
 ## Task 1 — Delivery contract/store và signing boundary
 
-- [ ] Ghi exact signature/byte encoding/error semantics, destination ID→allowlisted URL/config, secret env và local-only HTTP exception vào event spec/Architecture. Chốt retry anchor và cycle counts/defaults vào ADR/config; 8 attempts kể cả network timeout/non2xx, attempt reservation durable trước send. Crash sau reservation có thể mất một attempt nhưng không mất event/history.
-- [ ] RED `WebhookIntegrationTest.eventToDeliveryFanoutIsAtomicAndUnique`, `newConsumerDoesNotReplayHistoricalEvents`, `disallowedDestinationAndRedirectAreBlocked`; `DemoWebhookReceiverIntegrationTest.signatureUsesRawBytes`, `expiredFutureAndMalformedSignatureRejected`, `eventIdBodyMismatchRejected`.
-- [ ] Implement delivery tables unique(event,merchant,destination), append-only attempts/cycles, FK/lease/due indexes and restricted grants. Register webhook consumer cho facts mới khi enable; fanout + outbox ack atomic, không phụ thuộc receiver availability.
-- [ ] Implement signed receiver verify trước mutation, constant-time compare, body/header length caps, abs clock skew<=5m, durable inbox insert + receiver effect cùng TX. No secret/payload PII logs; allowlist validation tại startup/send và network policy không cho unrestricted egress; disable redirects, timeout5s. Production HTTP target rejected.
-- [ ] GREEN targeted `WebhookIntegrationTest,DemoWebhookReceiverIntegrationTest,OutboxIntegrationTest,ArchitectureTest`; missing/invalid HMAC không tạo inbox/effect. Commit `feat(webhook): add signed demo delivery contracts and receiver`.
+- [x] Ghi exact signature/byte encoding/error semantics, destination ID→allowlisted URL/config, secret env và local-only HTTP exception vào event spec/Architecture. Chốt retry anchor và cycle counts/defaults vào ADR/config; 8 attempts kể cả network timeout/non2xx, attempt reservation durable trước send. Crash sau reservation có thể mất một attempt nhưng không mất event/history.
+- [x] RED `WebhookIntegrationTest.eventToDeliveryFanoutIsAtomicAndUnique`, `newConsumerDoesNotReplayHistoricalEvents`, `disallowedDestinationAndRedirectAreBlocked`; `DemoWebhookReceiverIntegrationTest.signatureUsesRawBytes`, `expiredFutureAndMalformedSignatureRejected`, `eventIdBodyMismatchRejected`.
+- [x] Implement authoritative per-channel delivery trong outbox_dispatches unique(event,consumer), fixed destination key, append-only attempts/cycles, FK/lease/due indexes và restricted grants. WEBHOOK dispatch tạo atomic cùng fact mới khi enable; IN_APP có ACK riêng, không phụ thuộc receiver availability. Không tạo hop fan-out thứ hai, theo execution ruling bên dưới.
+- [x] Implement signed receiver verify trước mutation, constant-time compare, body/header length caps, abs clock skew<=5m, durable inbox insert + receiver effect cùng TX. No secret/payload PII logs; allowlist validation tại startup/send; public egress/network policy cần deployed-host verification riêng (NOT RUN ở local), disable redirects, timeout5s. Production HTTP target rejected.
+- [x] GREEN targeted `WebhookIntegrationTest,DemoWebhookReceiverIntegrationTest,OutboxIntegrationTest,ArchitectureTest`; missing/invalid HMAC không tạo inbox/effect. Commit `feat(webhook): add signed demo delivery contracts and receiver`.
 
 ## Task 2 — Dispatcher, retry và operator recovery
 
-- [ ] RED `WebhookIntegrationTest.sendBeforeAckCrashProducesOneReceiverEffect`, `restartRecoversExpiredLease`, `lateAckCannotOverwriteNewLease`, `httpDoesNotHoldDatabaseRowLock`, `eightFailuresEndFailed`, `newTimestampStableEventAndBodyOnRetry`, `outOfOrderVersionCannotRegressReceiverProjection`, `manualRetryIsAuditedAndConcurrentSafe`.
-- [ ] Implement HTTP ngoài transaction, claim/renew/fenced ack cùng pattern01. 2xx→DELIVERED; timeout/non2xx→retry theo config đã chốt; response body lưu bounded/sanitized error code, không lưu bearer/cookie/secret. FAILED giữ payload/attempt history; không đổi money status.
-- [ ] Receiver projection áp dụng version lớn hơn hiện tại; older event vẫn được ack/dedup nhưng không regress. Nếu event đến trước capture hoặc thiếu version, không suy đoán balance: ghi delivery receipt/projection tối thiểu và dùng status lookup được phép khi cần, không yêu cầu contiguous event stream.
-- [ ] Implement owner/ADMIN delivery queries, operator retry cả FAILED webhook và internal consumer dispatch từ01; current role/reason/CSRF và retry-cycle+audit same commit. Không reset attempt history, không sửa payload/event ID hoặc retry money command.
-- [ ] GREEN toàn targeted tests; dùng fake Clock/scheduler control cho 6h delay, không sleep test nhiều giờ. Money payment/refund regression và reconciliation giữ nguyên. Commit `feat(webhook): add leased retries and audited recovery`.
+- [x] RED `WebhookIntegrationTest.sendBeforeAckCrashProducesOneReceiverEffect`, `restartRecoversExpiredLease`, `lateAckCannotOverwriteNewLease`, `httpDoesNotHoldDatabaseRowLock`, `eightFailuresEndFailed`, `newTimestampStableEventAndBodyOnRetry`, `outOfOrderVersionCannotRegressReceiverProjection`, `manualRetryIsAuditedAndConcurrentSafe`.
+- [x] Implement HTTP ngoài transaction, claim/renew/fenced ack cùng pattern01. 2xx→DELIVERED; timeout/non2xx→retry theo config đã chốt; response body lưu bounded/sanitized error code, không lưu bearer/cookie/secret. FAILED giữ payload/attempt history; không đổi money status.
+- [x] Receiver projection áp dụng version lớn hơn hiện tại; older event vẫn được ack/dedup nhưng không regress. Nếu event đến trước capture hoặc thiếu version, không suy đoán balance: ghi delivery receipt/projection tối thiểu và dùng status lookup được phép khi cần, không yêu cầu contiguous event stream.
+- [x] Implement owner/ADMIN delivery queries, operator retry cả FAILED webhook và internal consumer dispatch từ01; current role/reason/CSRF và retry-cycle+audit same commit. Không reset attempt history, không sửa payload/event ID hoặc retry money command.
+- [x] GREEN toàn targeted tests; dùng fake Clock/scheduler control cho 6h delay, không sleep test nhiều giờ. Money payment/refund regression và reconciliation giữ nguyên. Commit `feat(webhook): add leased retries and audited recovery`.
 
 ## Task 3 — Business/Console delivery UI và evidence
 
-- [ ] Wireframes: PENDING/RETRY/DELIVERED/FAILED + attempt timeline, owner privacy, unknown retry response/reload, stale permission; failed delivery banner giải thích payment vẫn thành công và có link authoritative payment.
-- [ ] RED `DeliveryPages.test.tsx`: owner không có retry control, status lỗi không đổi receipt, ADMIN reason dialog, duplicate click/refetch existing cycle; implement typed scoped queries/pages/access guard và safe errors.
-- [ ] E2E `webhook-delivery.spec.ts`: payment/refund thật→receiver acknowledgment, failed delivery→ADMIN retry, merchant khác404, user403, audit visible; keyboard/axe/mobile/320px. Failure injection chỉ trong integration harness/local controlled receiver fixture, không production fault API.
-- [ ] Chạy frontend checks/targeted E2E/backend verify; record PB-02/04/05/06/11 evidence, metrics observations/runbook/how to inspect FAILED without replay money. Commit `feat(web): expose webhook status and operator recovery`.
+- [x] Wireframes: PENDING/RETRY/DELIVERED/FAILED + attempt timeline, owner privacy, unknown retry response/reload, stale permission; failed delivery banner giải thích payment vẫn thành công và có link authoritative payment.
+- [x] RED `DeliveryPages.test.tsx`: owner không có retry control, status lỗi không đổi receipt, ADMIN reason dialog, duplicate click/refetch existing cycle; implement typed scoped queries/pages/access guard và safe errors.
+- [x] E2E `webhook-delivery.spec.ts`: payment/refund thật→receiver acknowledgment, failed delivery→ADMIN retry, merchant khác404, user403, audit visible; keyboard/axe/mobile/320px. Failure injection chỉ trong integration harness/local controlled receiver fixture, không production fault API.
+- [x] Chạy frontend checks/targeted E2E/backend verify; record PB-02/04/05/06/11 evidence, metrics observations/runbook/how to inspect FAILED without replay money. Commit `feat(web): expose webhook status and operator recovery`.
 
 ## Exit / handoff
 
-- [ ] PB-02/04/05/06 đạt, cả automatic và manual retry không thêm payment/refund/ledger, internal failed dispatch cũng phục hồi được.
-- [ ] Delivery history/metrics quan sát thật; receiver dedup survive restart; no arbitrary URL/secret leakage; current ADMIN enforcement verified.
-- [ ] 04 tái dùng DeliveryOperations cho retry, không tạo control riêng; P1c bank callback/inbox vẫn ngoài scope.
+- [x] PB-02/04/05/06 đạt, cả automatic và manual retry không thêm payment/refund/ledger, internal failed dispatch cũng phục hồi được.
+- [x] Delivery history/metrics quan sát thật; receiver dedup survive restart; no arbitrary URL/secret leakage; current ADMIN enforcement verified.
+- [x] 04 tái dùng DeliveryOperations cho retry, không tạo control riêng; P1c bank callback/inbox vẫn ngoài scope.
 
 ## Execution ruling — delivery storage
 
@@ -81,3 +81,8 @@ V9 migration + signature-first receiver: RED5→GREEN15 (receiver5/outbox4/lease
 - Delivery API RED4→GREEN17 including transport/receiver/architecture; expanded real PostgreSQL delivery6/policy2/architecture3 **11/11 passed**, no skips. Concurrent manual recovery creates one cycle/audit, audit failure rolls back, CSRF/live role/merchant isolation and paginated attempts enforced. An expanded fixture assertion initially used paymentId at wrong response level; corrected to existing result.paymentId, no production behavior changed.
 - Frontend RED2→GREEN2; lint and production build passed. Real Compose signed receiver enabled explicitly by environment, existing volume retained. Connected `webhook-delivery.spec.ts`: **2/2 desktop/mobile passed**, payment and refund DELIVERED, owned404, Console current role/revoke, refresh,320px screenshot visually inspected and full axe zero findings on these non-modal screens. First run failed only because it expected service-specific403 wording instead of the global security error; corrected assertion to actual denied alert.
 - Existing schema V9 unchanged. No historical webhook backfill and no new money on recovery. API and local config committed with frontend milestone. Full P1b backend/frontend regression, process restart and manual recovery UI journey remain release06 gates; no public-host verification claimed.
+
+
+## Final local verification — 03/11/2026
+
+Toàn bộ code/harness ở `8b53a34`: backend157/157, frontend70/70, full desktop/mobile60/60, packaged restart PASS; xem [release matrix và giới hạn](P1b-06-release-readiness.md) cho command/artifact/MM-01–09. Remote GitHub Actions/public host NOT RUN; không đồng nghĩa toàn P1b đã đóng DoD. Tên file/method trong task là thiết kế ban đầu; assertions đã thực thi được map sang actual classes/process/E2E ở06, không claim đã chạy một method chỉ vì tên xuất hiện trong plan.

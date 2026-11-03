@@ -14,6 +14,8 @@ P0 Wallet MVP đã nghiệm thu local và
 [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/41402042152):
 50 backend, 26 frontend unit, 22 desktop/mobile E2E; reconciliation 0 findings.
 
+P1a và P1b đã triển khai. Bản P1b hiện tại verified local: **157 backend/70 unit/60 E2E**; remote CI gate còn mở, xem [P1b release evidence](<Implementation Plan/P1b-06-release-readiness.md>). Counts/CI URLs của P0/P1a bên dưới là lịch sử từng increment.
+
 ## Chạy local
 
 Cần Java 21, Node 22.18+, Docker/Compose. Maven Wrapper có sẵn, không cần Maven
@@ -59,6 +61,7 @@ trên public host: profile này cho phép session cookie trên HTTP loopback.
 ## Kiểm chứng
 
 ```powershell
+python infra/prepare-migration-fixture.py
 cd frontend
 npm ci
 npm run format:check
@@ -92,7 +95,7 @@ Từ root, `node infra/runtime-smoke.mjs` tự khởi động/dừng JAR ở c�
 kiểm tra SPA/API routing, session mất hiệu lực sau restart, kết quả P2P/lookup/
 replay/history cùng merchant/wallet/membership cùng payment/refund lookup/replay và original-payer history vẫn còn và cookie
 Secure mặc định. Cần `.env`, database đang chạy và JAR đã bundle SPA. Script tạo
-tài khoản giả riêng; không reset database. Có thể đổi `SMOKE_PORT` nếu cần.
+tài khoản giả riêng; không reset database. Có thể đổi `SMOKE_PORT` nếu cần. Khi Compose app đang chạy, tạm `docker compose --env-file .env -f infra/compose.yaml stop app` trước smoke và `--profile app up -d app` sau smoke để không có worker khác lấy cùng job. Xem [runbook](Docs/operations/P1b-operations-runbook.md).
 Nếu app chạy ở cổng khác, đặt `E2E_BASE_URL` tương ứng trước khi chạy E2E.
 
 Scripts gọi Node CLI trực tiếp để chạy được cả khi đường dẫn checkout chứa `&`
@@ -261,9 +264,9 @@ reverse legs/aggregate/orphan journal. Xem [plan/evidence](<Implementation Plan/
 [OpenAPI](Docs/api/p1a-03.openapi.yaml), [UI states](Docs/ui/P1a-03-refund-wireframes.md).
 P1b notification/webhook/Console/CSV chưa thuộc increment này.
 
-## Kế hoạch tiếp theo: P1b — Operations & Delivery
+## P1b — Operations & Delivery
 
-Toàn phase đã được phân tích thành sáu slice trong [P1b roadmap](<Implementation Plan/P1b-00-operations-delivery-roadmap.md>): outbox/notification → Console access/lock ví → webhook/recovery → investigation/audit → CSV → release readiness. P1b-01 đã **implemented/tested local: 97 backend/53 unit/4 E2E**; toàn phase chưa đóng DoD, P1b-02 đang triển khai. Nền outbox/inbox ở [P1b-01](<Implementation Plan/P1b-01-outbox-notifications.md>). Giữ P1a evidence ở trên; chưa triển khai mock bank P1c hoặc public demo.
+Toàn phase đã triển khai sáu slice trong [P1b roadmap](<Implementation Plan/P1b-00-operations-delivery-roadmap.md>): outbox/notification, Console access/lock ví, signed webhook/recovery, investigation/audit, owned CSV và release readiness. **VERIFIED LOCAL:157 backend/70 frontend unit/60 desktop-mobile E2E**, packaged restart PASS. Remote GitHub Actions cho P1b **NOT RUN**, nên DoD toàn phase chưa đóng; public host chưa triển khai. [Release matrix](<Implementation Plan/P1b-06-release-readiness.md>) ghi commands/artifacts/MM-01–09 và giới hạn. P1c mock bank chưa triển khai.
 
 
 ### P1b-02 Console local
@@ -275,3 +278,10 @@ Get-Content infra/admin-access.sql -Raw | docker compose --env-file .env -f infr
 ```
 
 Thay action bằng REVOKE để thu hồi; session cũ bị server từ chối ngay sau commit. Role thay đổi không cấp tiền hoặc bỏ ownership ở Wallet/Business. Test suite frontend dùng2 workers; Console dialog tests mô phỏng geometry JSDOM, browser kiểm focus thật. Raw axe reports giữ nguyên và phân loại riêng direct-body Tabster focus proxies theo [giới hạn đã ghi](Docs/ui/P1b-02-console-wallet-wireframes.md).
+
+
+### P1b-03–06 operations local
+
+Đã có signed webhook/receiver durable dedup, owned delivery status/audited operator recovery, Console transaction/journal/audit/overview và owned CSV. CSV dùng cùng filters/list và một REPEATABLE READ snapshot, max10000 data rows; quá limit422, không truncate, user formula text được neutralize. Delivery FAILED không đổi kết quả payment/refund thành FAILED. Xem [runbook](Docs/operations/P1b-operations-runbook.md), [webhook contract](Docs/api/p1b-03.openapi.yaml), [investigation](Docs/api/p1b-04.openapi.yaml) và [CSV](Docs/api/p1b-05.openapi.yaml).
+
+Compose chạy owner-only migration job trước app; web process không nhận DB owner credential. Receiver mặc định disabled ngoài cấu hình rõ ràng; local example bật fixed loopback receiver với dummy key. Public host/HTTPS/egress smoke chưa chạy. Backend full157/157, frontend70/70 và full E2E60/60 đã passed sau audit-scope/hardening/focus fixes; migration V6→V10 và process restart được kiểm thật. Một review Important đã sửa bằng query_scope allowlist; minor FAILED link filter còn trong backlog. Không dùng P1a CI URLs để chứng nhận P1b.

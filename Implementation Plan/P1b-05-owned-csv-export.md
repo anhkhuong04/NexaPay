@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** IMPLEMENTED LOCALLY — owned CSV/list filters/snapshot boundaries/UI verified; full release06 regression pending.
+**Trạng thái:** VERIFIED LOCAL — final backend157/157, frontend70/70, connected desktop/mobile60/60, packaged restart passed; remote CI gate theo P1b-06 còn mở.
 
 **Goal:** Individual/Merchant tải lịch sử CSV với filters tương ứng, tối đa10000 dòng và chống spreadsheet formula injection.
 
@@ -40,24 +40,24 @@ Master constraints. Max10000 data rows không tính header; 10001→explicit err
 
 ## Task 1 — Shared queries, CSV safety và API
 
-- [ ] Chốt columns/ordering/filter/timezone trong OpenAPI/UI spec, khớp list APIs thật. Personal rows sort cùng history; business rows sort cùng payment/refund list. Giữ các failed attempts đúng visibility hiện hữu, không cho payer thấy failed merchant refund. Add from/to cùng validation/query dùng chung vào list/payment/refund APIs và controls UI; payment captures luôn PAID, không bịa FAILED capture filter.
-- [ ] RED `CsvEncoderTest.quotesCommaQuoteCrLfAndUnicode`, `neutralizesFormulaAfterLeadingWhitespaceAndControls`, `preservesSafeMoneyAndUtcTimestamps`: user text bắt đầu =,+,-,@ hoặc whitespace/control dẫn tới các ký tự đó phải thành literal text; quote đôi chỉ escape CSV, chưa đủ ngăn formula. Chốt prefix apostrophe cho risky text, sanitize leading tab/CR/LF khi cần; không áp dụng conversion số cho note/IDs hoặc đổi money semantics.
-- [ ] RED `CsvExportIntegrationTest.ownScopeAndMerchantMembershipOnly`, `sameFiltersAsHistoryAndBusinessLists`, `emptyTenThousandAndTenThousandOne`, `utcRangeAndDeterministicOrder`, `concurrentWritesCannotSplitCountAndRows`, `errorsNeverReturnPartialCsv`. Fixtures lớn dùng disposable DB/application records, không tạo giả successful rows không ledger.
-- [ ] Extract shared query/filter minimal, bounded10001 result trong REPEATABLE READ read-only, no locks/account mutation; encode trusted scalar fields và user text tách rõ policy. Không load cả DB để count hoặc paginate lặp qua nhiều snapshots, không giữ DB transaction suốt client download.
-- [ ] Implement owned export APIs + errors/headers/filename, prevent header injection/query actor spoofing; tests unknown/forged scope và CSV adversarial text qua API thật. GREEN targeted tests + History/payment/refund regressions/ArchitectureTest, backend verify. Commit `feat(reporting): add bounded safe owned csv exports`.
+- [x] Chốt columns/ordering/filter/timezone trong OpenAPI/UI spec, khớp list APIs thật. Personal rows sort cùng history; business rows sort cùng payment/refund list. Giữ các failed attempts đúng visibility hiện hữu, không cho payer thấy failed merchant refund. Add from/to cùng validation/query dùng chung vào list/payment/refund APIs và controls UI; payment captures luôn PAID, không bịa FAILED capture filter.
+- [x] RED `CsvEncoderTest.quotesCommaQuoteCrLfAndUnicode`, `neutralizesFormulaAfterLeadingWhitespaceAndControls`, `preservesSafeMoneyAndUtcTimestamps`: user text bắt đầu =,+,-,@ hoặc whitespace/control dẫn tới các ký tự đó phải thành literal text; quote đôi chỉ escape CSV, chưa đủ ngăn formula. Chốt prefix apostrophe cho risky text, sanitize leading tab/CR/LF khi cần; không áp dụng conversion số cho note/IDs hoặc đổi money semantics.
+- [x] RED `CsvExportIntegrationTest.ownScopeAndMerchantMembershipOnly`, `sameFiltersAsHistoryAndBusinessLists`, `emptyTenThousandAndTenThousandOne`, `utcRangeAndDeterministicOrder`, `concurrentWritesCannotSplitCountAndRows`, `errorsNeverReturnPartialCsv`. Fixtures lớn dùng disposable DB/application records, không tạo giả successful rows không ledger.
+- [x] Extract shared query/filter minimal, bounded10001 result trong REPEATABLE READ read-only, no locks/account mutation; encode trusted scalar fields và user text tách rõ policy. Không load cả DB để count hoặc paginate lặp qua nhiều snapshots, không giữ DB transaction suốt client download.
+- [x] Implement owned export APIs + errors/headers/filename, prevent header injection/query actor spoofing; tests unknown/forged scope và CSV adversarial text qua API thật. GREEN targeted tests + History/payment/refund regressions/ArchitectureTest, backend verify. Commit `feat(reporting): add bounded safe owned csv exports`.
 
 ## Task 2 — Download UI và connected export acceptance
 
-- [ ] Wireframes export current filters/timezone/10000 cap, loading/empty/error422/401; khi lỗi hiện hint hẹp filter, không tự truncate hoặc báo thành công. Một button mỗi đúng list/workspace, không thêm PDF/audit CSV menu.
-- [ ] RED `HistoryExportButton.test.tsx`: request dùng filter hiện tại, actor/workspace switch hủy kết quả muộn, JSON error không thành file, revoke object URL, disable duplicate download và nhận filename an toàn.
-- [ ] Implement authenticated same-origin fetch trả Blob, kiểm tra HTTP/content type trước save; session expiry chuyển re-auth theo flow hiện hữu, không auto retry money. Không dùng JSON API helper đọc binary, không lưu Blob/server state vào global stores.
-- [ ] E2E `csv-export.spec.ts`: export own Wallet và owned business payment/refund, compare rows với screen/API filter, downloaded CSV chứa safe quoted formula note, không chứa dòng của tài khoản khác; unauthorized direct URL bị chặn, empty export và overlimit error không có download. Case10000/10001 nặng ở integration, không nhân fixture lớn trên mọi viewport.
-- [ ] Chạy frontend checks/targeted E2E/backend verify; record PB-10/11, columns/filter/UTC/limit runbook; commit `feat(web): add scoped history csv downloads`.
+- [x] Wireframes export current filters/timezone/10000 cap, loading/empty/error422/401; khi lỗi hiện hint hẹp filter, không tự truncate hoặc báo thành công. Một button mỗi đúng list/workspace, không thêm PDF/audit CSV menu.
+- [x] RED `HistoryExportButton.test.tsx`: request dùng filter hiện tại, actor/workspace switch hủy kết quả muộn, JSON error không thành file, revoke object URL, disable duplicate download và nhận filename an toàn.
+- [x] Implement authenticated same-origin fetch trả Blob, kiểm tra HTTP/content type trước save; session expiry chuyển re-auth theo flow hiện hữu, không auto retry money. Không dùng JSON API helper đọc binary, không lưu Blob/server state vào global stores.
+- [x] E2E `csv-export.spec.ts`: export own Wallet và owned business payment/refund, compare rows với screen/API filter, downloaded CSV chứa safe quoted formula note, không chứa dòng của tài khoản khác; unauthorized direct URL bị chặn, empty export và overlimit error không có download. Case10000/10001 nặng ở integration, không nhân fixture lớn trên mọi viewport.
+- [x] Chạy frontend checks/targeted E2E/backend verify; record PB-10/11, columns/filter/UTC/limit runbook; commit `feat(web): add scoped history csv downloads`.
 
 ## Exit / handoff
 
-- [ ] FR-Q01 đạt cho Individual và Merchant, same filters/timezone, 10000/10001 boundary, privacy/formula/snapshot assertions đạt.
-- [ ] Không generic admin export/PDF/async report jobs; readiness06 sẽ chạy cross-slice regression và xác nhận packaged download.
+- [x] FR-Q01 đạt cho Individual và Merchant, same filters/timezone, 10000/10001 boundary, privacy/formula/snapshot assertions đạt.
+- [x] Không generic admin export/PDF/async report jobs; readiness06 sẽ chạy cross-slice regression và xác nhận packaged download.
 
 ## Execution evidence — 03/11/2026
 
@@ -66,3 +66,8 @@ Master constraints. Max10000 data rows không tính header; 10001→explicit err
 - Real PostgreSQL fixture uses **10001 valid application SELF_TRANSFER rejections**, no balance seeds or manual money records. Snapshot+budget+architecture verify **6/6 passed**, no skips; exactly10000 data rows200,10001→422 JSON/no attachment, balances unchanged/reconciliation0. Concurrent profile rename after first page cannot mix names in the same export; a later request sees the new name.
 - UI RED2→GREEN3, lint/build passed, including error JSON and late actor replacement causing no download. Same date filters added to merchant list and export; personal type remains direction. Actual browser CSV downloads **2/2 desktop/mobile passed** for personal/merchant payments/refunds, safe formula fields, exact refund amounts, applied filters/header-only empty file and unrelated404.320px screenshot visually inspected; axe zero findings on the tested export page.
 - Backend milestone98ef522. Full suites/restart/retained migration evidence remains06; no public deployment claim.
+
+
+## Final local verification — 03/11/2026
+
+Toàn bộ code/harness ở `8b53a34`: backend157/157, frontend70/70, full desktop/mobile60/60, packaged restart PASS; xem [release matrix và giới hạn](P1b-06-release-readiness.md) cho command/artifact/MM-01–09. Remote GitHub Actions/public host NOT RUN; không đồng nghĩa toàn P1b đã đóng DoD. Tên file/method trong task là thiết kế ban đầu; assertions đã thực thi được map sang actual classes/process/E2E ở06, không claim đã chạy một method chỉ vì tên xuất hiện trong plan.

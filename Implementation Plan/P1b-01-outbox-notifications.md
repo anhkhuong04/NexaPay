@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** IMPLEMENTED local — 97 backend / 53 frontend unit / 4 connected desktop-mobile E2E; release migration/restart gates còn mở tới P1b-06.
+**Trạng thái:** VERIFIED LOCAL — final backend157/157, frontend70/70, connected desktop/mobile60/60, packaged restart passed; remote CI gate theo P1b-06 còn mở.
 
 **Goal:** Successful money commands tạo fact atomic và notification bền vững cho đúng người, không phụ thuộc thành công của delivery.
 
@@ -45,14 +45,14 @@ Paths Java main/test dưới `backend/src/main/java/vn/nexapay/` và `backend/sr
 - [x] Chốt catalog: `funding.succeeded`, `transfer.succeeded`, `payment.succeeded`, `refund.succeeded`; funding→actor, transfer→sender/recipient, payment/refund→payer/merchant OWNER. Failed commands vẫn có audit/history, không tạo success notification. Không gửi event request create/cancel/expire trong slice này.
 - [x] Chốt payment aggregate publication version: capture version1; mỗi successful refund tăng version dưới cùng payment lock; refund event mang refundId và paymentId, amount/currency, cumulative refundedAmount/refundStatus. Payment trước P1b chưa có event bắt đầu publication sequence ở refund đầu tiên; receiver không giả định đã nhận capture. Funding/transfer mỗi aggregate một version1. Không dùng thứ tự event để suy ra wallet balance.
 - [x] Viết OpenAPI/DDL contract: immutable `outbox_events`; `outbox_dispatches` unique(event,consumer), state READY/LEASED/RETRY/COMPLETED/FAILED, lease token/expiry/attempt/nextAt/error code; `notifications` unique(recipient,event), readAt và audiences. Không dùng IN_APP completion để suy ra webhook delivered;03 WEBHOOK dispatch chỉ COMPLETED khi HTTP2xx đã được ACK. App-role grants hẹp, constraints payload/version/linkage, indexes due work/recipient cursor; migrations giữ V1–V6.
-- [ ] RED `OutboxIntegrationTest.moneyAuditCommandAndEventCommitTogether`, `eventInsertFailureRollsBackMoneyAndKey`, `sameKeyAndCommitLossCreateOneFact`, `failedAndTechnicalRollbackPublishNoSuccess`, `existingDataIsNotBackfilled`; assertions: đúng số journals/commands/audit/events, rollback không tiêu quota/balance. Chạy targeted backend verify theo master và xác nhận assertion fail trước behavior mới.
-- [ ] Implement append và hooks **sau replay branch**, trong transaction money hiện hữu; tăng publication version cùng commit. Không biến lỗi serialize/outbox insert thành delivery warning rồi cho money commit.
+- [x] RED `OutboxIntegrationTest.moneyAuditCommandAndEventCommitTogether`, `eventInsertFailureRollsBackMoneyAndKey`, `sameKeyAndCommitLossCreateOneFact`, `failedAndTechnicalRollbackPublishNoSuccess`, `existingDataIsNotBackfilled`; assertions: đúng số journals/commands/audit/events, rollback không tiêu quota/balance. Chạy targeted backend verify theo master và xác nhận assertion fail trước behavior mới.
+- [x] Implement append và hooks **sau replay branch**, trong transaction money hiện hữu; tăng publication version cùng commit. Không biến lỗi serialize/outbox insert thành delivery warning rồi cho money commit.
 - [x] GREEN targeted classes mới + `FundingIntegrationTest,TransferIntegrationTest,PaymentIntegrationTest,RefundIntegrationTest,ArchitectureTest`; BUILD SUCCESS, MM-01–09 regression phù hợp. Commit `feat(notification): persist atomic money events`.
 
 ## Task 2 — Lease dispatcher và notification API
 
-- [ ] RED `OutboxIntegrationTest.twoWorkersClaimDisjointLeases`, `expiredLeaseRecoversAfterRestart`, `staleTokenCannotAcknowledge`, `consumerFailureDoesNotStarveOtherConsumer`; `NotificationIntegrationTest.duplicateEventCreatesOneRecipientNotification`, `projectionAndAckCommitTogether`, `ownedScopeAndReadCsrf`, `selfPayerOwnerGetsOneRecordWithValidAudiences`.
-- [ ] Implement claim/renew/ack conditional lease token, DB time cho expiry, transaction ngắn; SKIP LOCKED hoặc atomic claim tương đương qua runtime grants hẹp. Mỗi consumer có progress riêng; reserve attempt bền vững, retry finite theo config đã chốt. Batch là upper bound, chỉ claim work khi có processing capacity; không để hàng đợi HTTP cục bộ dài hơn lease30s hoặc claim25 requests rồi gửi tuần tự tới quá hạn. Ack lỗi/crash chỉ retry delivery, không gọi lại money command. Consumer chưa được enable không được tạo work rồi mark fake COMPLETED.
+- [x] RED `OutboxIntegrationTest.twoWorkersClaimDisjointLeases`, `expiredLeaseRecoversAfterRestart`, `staleTokenCannotAcknowledge`, `consumerFailureDoesNotStarveOtherConsumer`; `NotificationIntegrationTest.duplicateEventCreatesOneRecipientNotification`, `projectionAndAckCommitTogether`, `ownedScopeAndReadCsrf`, `selfPayerOwnerGetsOneRecordWithValidAudiences`.
+- [x] Implement claim/renew/ack conditional lease token, DB time cho expiry, transaction ngắn; SKIP LOCKED hoặc atomic claim tương đương qua runtime grants hẹp. Mỗi consumer có progress riêng; reserve attempt bền vững, retry finite theo config đã chốt. Batch là upper bound, chỉ claim work khi có processing capacity; không để hàng đợi HTTP cục bộ dài hơn lease30s hoặc claim25 requests rồi gửi tuần tự tới quá hạn. Ack lỗi/crash chỉ retry delivery, không gọi lại money command. Consumer chưa được enable không được tạo work rồi mark fake COMPLETED.
 - [x] Projection insert dedup + ack cùng transaction; notification state không là money truth. Đăng ký consumer webhook trong 03 và chỉ nhận event mới khi enable; không tự phát lại outbox cũ hoặc tự gửi lịch sử merchant.
 - [x] Implement paginated APIs/count/mark-read, actor/membership recheck, fields tối thiểu, count/read concurrency đúng; tests request invalid/401/404/403 và duplicate read không tạo notification mới. Structured metrics lag/retry/failure, labels bounded, không user/event IDs làm metric labels.
 - [x] GREEN `OutboxIntegrationTest,NotificationIntegrationTest,ArchitectureTest`; chạy backend verify. Commit `feat(notification): dispatch durable in-app notifications`.
@@ -66,9 +66,9 @@ Paths Java main/test dưới `backend/src/main/java/vn/nexapay/` và `backend/sr
 
 ## Exit / handoff
 
-- [ ] PB-01/02/03 đạt, money regressions không bị yếu đi; DB clean/migrate giữ dữ liệu, không dependency cycle.
-- [ ] Đã ghi exact retry/lease defaults, event schema/catalog/version và API semantics vào tài liệu sở hữu; còn FAILED delivery có thể quan sát, retry Console sẽ thêm ở03.
-- [ ] Ghi command/exit/test count/commit và giới hạn. Chưa có webhook/Console/CSV không được ghi P1b Done.
+- [x] PB-01/02/03 đạt, money regressions không bị yếu đi; DB clean/migrate giữ dữ liệu, không dependency cycle.
+- [x] Đã ghi exact retry/lease defaults, event schema/catalog/version và API semantics vào tài liệu sở hữu; còn FAILED delivery có thể quan sát, retry Console sẽ thêm ở03.
+- [x] Ghi command/exit/test count/commit và giới hạn. Chưa có webhook/Console/CSV không được ghi P1b Done.
 
 ## Execution evidence — 02/11/2026
 
@@ -77,3 +77,8 @@ Paths Java main/test dưới `backend/src/main/java/vn/nexapay/` và `backend/sr
 - Frontend format/lint/unit/build passed, **53 unit tests**. Connected `notifications.spec.ts` **4/4 desktop/mobile** trên Compose18082, retained volume nâng V6→V7 thành công; funding/payment/full refund/replay, two-actor ownership/read-CSRF, axe,320px,zoom và keyboard link navigation.
 - Atomic projection và malformed cursor tests RED2→GREEN: mất lease khi ack rollback notification projection; invalid timestamp cursor400. Shared test-container lifetime khớp cached datasource để loại false failures do harness.
 - Còn release proof06: explicit old-data migration fixture/no historical backfill, process crash/restart toàn journey, complete PB matrix. Không claim P1b DoD hoặc public deployment. Baseline backend đầu tiên bị invalid vì overlapping Maven target (24 context errors); full97 tuần tự nêu trên là evidence thay thế.
+
+
+## Final local verification — 03/11/2026
+
+Toàn bộ code/harness ở `8b53a34`: backend157/157, frontend70/70, full desktop/mobile60/60, packaged restart PASS; xem [release matrix và giới hạn](P1b-06-release-readiness.md) cho command/artifact/MM-01–09. Remote GitHub Actions/public host NOT RUN; không đồng nghĩa toàn P1b đã đóng DoD. Tên file/method trong task là thiết kế ban đầu; assertions đã thực thi được map sang actual classes/process/E2E ở06, không claim đã chạy một method chỉ vì tên xuất hiện trong plan.

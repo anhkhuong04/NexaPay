@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** IMPLEMENTED local — backend110 passed, frontend57 passed, Console2/2 desktop-mobile E2E. Expanded admin/money race matrix đóng ở06.
+**Trạng thái:** VERIFIED LOCAL — final backend157/157, frontend70/70, connected desktop/mobile60/60, packaged restart passed; remote CI gate theo P1b-06 còn mở.
 
 **Goal:** ADMIN có quyền hiện tại được tra cứu user/wallet và khóa/mở ví có reason/audit; user thông thường không truy cập Console.
 
@@ -48,7 +48,7 @@ Constraints/commands từ master. Không tự cấp ADMIN qua signup/env email m
 ## Task 2 — Narrow wallet status operation
 
 - [x] RED `WalletAdministrationIntegrationTest.lockAndAuditAreAtomic`, `appCannotEditBalanceOrSystemStatus`, `staleStatusAndBlankReasonRejected`, `noOpDoesNotInventTransition`; assert ledger entries/balance/quota không đổi vì lock/unlock, audit có before/after/reason/correlation.
-- [ ] RED concurrency: `lockVersusFundingTransferPaymentRefundSerializes`, dùng latches/DB locks deterministic; command đã giữ account lock được commit trước, admin chờ rồi lock; admin giữ lock trước thì command mới thấy LOCKED. Test payer LOCKED vẫn nhận refund gốc, merchant LOCKED không refund mới; incoming P2P/payment vào ví LOCKED theo BR-05 bị từ chối, không trộn với refund exception.
+- [x] RED concurrency: `lockVersusFundingTransferPaymentRefundSerializes`, dùng latches/DB locks deterministic; command đã giữ account lock được commit trước, admin chờ rồi lock; admin giữ lock trước thì command mới thấy LOCKED. Test payer LOCKED vẫn nhận refund gốc, merchant LOCKED không refund mới; incoming P2P/payment vào ví LOCKED theo BR-05 bị từ chối, không trộn với refund exception.
 - [x] Implement account status capability chỉ PERSONAL/MERCHANT, safe definer/search_path/revoke PUBLIC nếu dùng DB function; chỉ được đổi status dưới row lock, không grant general UPDATE ledger_accounts. Wallet API resolve wallet/account, sorted account rule nếu hơn một account, status+audit cùng transaction.
 - [x] Implement users/wallet search/detail read model, bounded input/page, minimal/masked identity fields; guard application API. Audit authorized sensitive detail/investigation reads; failed read không làm lộ existence cho user không quyền.
 - [x] GREEN targeted `WalletAdministrationIntegrationTest` + money integration/MM regression và `ArchitectureTest`, raw SQL permission assertions trên app role. Commit `feat(administration): add audited wallet lock operations`.
@@ -62,9 +62,9 @@ Constraints/commands từ master. Không tự cấp ADMIN qua signup/env email m
 
 ## Exit / handoff
 
-- [ ] Role/bootstrap decision đã record đúng source; Console guard tái dùng được cho03/04, không dựa frontend hoặc cached authorities.
-- [ ] PB-07/08 đạt, lock đúng money policy và DB guards; MM-01–09 vẫn đúng.
-- [ ] UI/README không claim transaction/audit full Console đã có; phạm vi đó ở04. Ghi evidence/commit và các checks chưa chạy.
+- [x] Role/bootstrap decision đã record đúng source; Console guard tái dùng được cho03/04, không dựa frontend hoặc cached authorities.
+- [x] PB-07/08 đạt, lock đúng money policy và DB guards; MM-01–09 vẫn đúng.
+- [x] UI/README không claim transaction/audit full Console đã có; phạm vi đó ở04. Ghi evidence/commit và các checks chưa chạy.
 
 ## Execution evidence — 02/11/2026
 
@@ -74,3 +74,8 @@ Constraints/commands từ master. Không tự cấp ADMIN qua signup/env email m
 - Connected Console2/2 desktop/mobile passed trên Compose18082/V8→V9 retained volume, actual owner provisioning script, user403, lock/funding refusal, CSRF403, stale409, revoked session403,320px, initial focus/Tab trap/focus return. Notification4/4 và header320 overflow/containment regression cũng passed trên bản runtime trước đó.
 - Unit geometry fixture mô phỏng visible layout cho Tabster trong JSDOM; Vitest2 workers giảm resource contention, không tăng timeout hay nới assertions. Raw axe reports retained: chỉ direct-body Tabster sentinel finding được phân loại upstream-only; application findings phải0, xem wireframe links Microsoft#288/#601.
 - Còn06: mở rộng race ADMIN với accepted transfer/payment/refund, final clean migration/restart/full-suite/CI evidence; không claim P1b DoD hoặc WCAG certification.
+
+
+## Final local verification — 03/11/2026
+
+Toàn bộ code/harness ở `8b53a34`: backend157/157, frontend70/70, full desktop/mobile60/60, packaged restart PASS; xem [release matrix và giới hạn](P1b-06-release-readiness.md) cho command/artifact/MM-01–09. Remote GitHub Actions/public host NOT RUN; không đồng nghĩa toàn P1b đã đóng DoD. Tên file/method trong task là thiết kế ban đầu; assertions đã thực thi được map sang actual classes/process/E2E ở06, không claim đã chạy một method chỉ vì tên xuất hiện trong plan.

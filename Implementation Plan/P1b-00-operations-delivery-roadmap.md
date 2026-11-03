@@ -2,7 +2,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** PLANNED — chỉ phân tích/lập kế hoạch; chưa triển khai hoặc kiểm chứng P1b.
+**Trạng thái:** VERIFIED LOCAL — tất cả6 slice đã implement, backend157/157, frontend70/70, E2E60/60 và packaged restart PASS. Remote CI chưa chạy nên P1b DoD chưa đóng.
 
 **Goal:** Hoàn thiện delivery bất đồng bộ, vận hành có phân quyền và xuất lịch sử an toàn trên nền P1a đã verified.
 
@@ -12,7 +12,7 @@
 
 **Spec:** [PRD](../Docs/NexaPay_PRD_v0.1.md) §§6–9/13, [ADR-001](../Docs/adr/ADR-001-project-baseline.md) D09–10/12–13/16/18, [Architecture](../Docs/NexaPay_SYSTEM_ARCHITECTURE_v0.1.md) §§8/10–13, [Money Spec](../Docs/NexaPay_MONEY_MOVEMENT_SPEC_v0.2.md) §§2–4, [UI Spec](../Docs/NexaPay_UIUX_DESIGN_SPEC_v0.1.md) UI-15–18/UI-S5.
 
-## 1. Đánh giá điểm xuất phát
+## 1. Đánh giá điểm xuất phát (baseline trước triển khai P1b)
 
 - P0 và P1a đã có identity/session/CSRF, wallet/ledger/funding/P2P/history, merchant, payment và full/partial refund; MM-01–09 là regression bắt buộc.
 - Baseline evidence có trước lượt lập plan: code `1051349`, docs `ae435e5`, [CI P1a passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41441983900): 85 backend, 51 frontend unit, 44 E2E. Đây không phải kết quả chạy P1b hoặc kiểm thử lại trong lượt này.
@@ -147,11 +147,12 @@ Smoke script tự quản lý JAR ở18081, DB theo `.env`; tránh xung đột ap
 - [x] Tạo sáu slice plans, cập nhật documentation index, self-review coverage/type/link consistency.
 - [x] P1b-01 implemented + local evidence (97 backend/53 unit/4 E2E); release closure/restart ở06.
 - [x] P1b-02 implemented + local evidence (110 backend/57 unit/2 Console E2E); expanded race/release closure ở06.
-- [ ] P1b-03 implemented + evidence.
-- [ ] P1b-04 implemented + evidence.
-- [ ] P1b-05 implemented + evidence.
-- [ ] P1b-06 verified; P1b DoD closed.
+- [x] P1b-03 implemented + local evidence; local release evidence ở06; remote CI pending.
+- [x] P1b-04 implemented + local evidence; local release evidence ở06; remote CI pending.
+- [x] P1b-05 implemented + local evidence; local release evidence ở06; remote CI pending.
+- [x] P1b-06 local verification complete; actual evidence/matrix/runbook ở06.
+- [ ] Remote CI PASS cho final P1b commit; P1b DoD closed sau gate này.
 
-Chỉ đánh dấu slice/gate VERIFIED khi có command, exit/result, commit/runtime và hạn chế thực tế. Không dùng các số test P1a làm evidence P1b. Task nên bắt đầu tiếp theo là **P1b-01**, không phải mock bank P1c.
+Chỉ đánh dấu slice/gate VERIFIED khi có command, exit/result, commit/runtime và hạn chế thực tế. Không dùng các số test P1a làm evidence P1b. Local implementation/verification đã hoàn tất; gate còn lại là **P1b-06 remote CI evidence**; P1c ngoài scope.
 
-Execution 03/11/2026: P1b-03 receiver/transport/scoped delivery APIs/audited recovery/UI implemented locally; transport20, expanded delivery11 and connected desktop/mobile2 passed. P1b-04 investigation started; full release gates remain open in06.
+Execution 03/11/2026: P1b-03 receiver/transport/scoped delivery APIs/audited recovery/UI implemented locally; transport20, expanded delivery11 and connected desktop/mobile2 passed. P1b-04/05 complete locally, Important audit scope fixed by additive V10; backend157/157/frontend70/70/runtime restart passed; E2E60/60 passed; remote CI tracked in06.
