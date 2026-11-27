@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** VERIFIED LOCAL — backend 157/157, frontend 72/72, E2E 60/60, packaged restart passed; chờ remote CI gate nên P1b DoD chưa đóng.
+**Trạng thái:** VERIFIED — backend 157/157, frontend 72/72, E2E 60/60, packaged restart và đối soát PASS cả local lẫn [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928); P1b DoD closed (public host/P1c ngoài scope).
 
 **Goal:** Đóng P1b DoD bằng kiểm chứng integrated behavior, recovery, security và retained data; bàn giao runbook vận hành local/CI.
 
@@ -50,14 +50,14 @@ Commands/accepted constants từ master. Không reset volume, không skip invari
 - [x] Nếu có public host được chọn riêng: HTTPS, Secure cookies, no public DB/owner credentials, allowed receiver network, API/deep-link/CSRF/export smoke và sanitized delivery test thật. Nếu chưa deploy, ghi **public smoke NOT RUN — chưa có host/budget**, không đánh dấu đã deploy hoặc tự tạo tài nguyên trả phí.
 - [x] Final self-review PB matrix: ghi từng gate pass/fail/not-run, command/exit/date/code SHA/runtime/CI/artifact, known limitations; không đóng P1b nếu mandatory gate thiếu. Commit `docs(p1b): record operations release evidence` khi evidence đã có; commit docs-only có thể skip application CI theo workflow hiện hữu nếu phù hợp.
 
-- [ ] Remote GitHub Actions của final P1b commit PASS và URL được ghi nhận; hiện NOT RUN, không dùng P1a CI URL thay thế.
+- [x] Remote GitHub Actions của final P1b commit (`9411056`) PASS: [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928).
 
 ## P1b exit checklist
 
-- [ ] PB-01–12 tất cả mandatory checks passed (còn remote CI evidence); transactional outbox/crash recovery, in-app/webhook retry/dedup, Console/current-role/lock/audit và safe owned CSV đủ.
+- [x] PB-01–12 tất cả mandatory checks passed (local + GitHub Actions); transactional outbox/crash recovery, in-app/webhook retry/dedup, Console/current-role/lock/audit và safe owned CSV đủ.
 - [x] MM-01–09/current P0/P1a regression pass, migrations giữ data, raw SQL app-role guards pass, reconciliation0, packaged runtime/restart và connected UI pass.
 - [x] Docs/contracts/tests/runbook đồng bộ; test count/CI results không fabricated, failures/skips/limitations được ghi riêng.
-- [ ] P1b DoD đóng (chờ remote CI), chỉ đề xuất tiếp P1c-01 sau khi user giao task; không tự triển khai bank/hold/callback vì plan này hoàn tất.
+- [x] P1b DoD đóng (public demo chưa chạy vì chưa có host/ngân sách); chỉ đề xuất tiếp P1c-01 sau khi user giao task; không tự triển khai bank/hold/callback vì plan này hoàn tất.
 
 
 ## Execution evidence — 03/11/2026
@@ -77,7 +77,7 @@ Code baseline `b236548`, branch `feat/p1b-operations-delivery`; PostgreSQL17.7/T
 | PB-09 / FR-AD01,AD02,AU01 | ConsoleInvestigationIntegrationTest all four types/rejected capture/legs/overview; P1bQueryTieIntegrationTest ties/[from,to); InvestigationAuditScopeIntegrationTest actual IDs/shape/no names/fail-closed/bounds/legacy NULL | PASS local |
 | PB-10 / FR-Q01 | CsvEncoderTest, CsvExportIntegrationTest, CsvReadBudgetTest, CsvSnapshotIntegrationTest: exact10000/10001/remaining probe/snapshot/owned filters/formula/headers; export.test.ts stale actor/cancel/error/objectURL; csv-export.spec.ts actual download | PASS local |
 | PB-11 / UI-15–18,S5 | Full desktop/mobile E2E, 320px and p1b-responsive.spec.ts CSS zoom2 at640px; axe full reports and actual Dialog focus/recovery/role loss | PASS local |
-| PB-12 / release | P1bMigrationIntegrationTest real V6 application four journals/18-table retained snapshot→V10; owner-only migration/no owner web process; packaged restart; reconcile. Remote CI/public separately below | PASS local; CI NOT RUN |
+| PB-12 / release | P1bMigrationIntegrationTest real V6 application four journals/18-table retained snapshot→V10; owner-only migration/no owner web process; packaged restart; reconcile. Remote CI passed ở bản cập nhật 27/11/2026 | PASS local + CI |
 
 ### MM regression mapping
 
@@ -144,17 +144,19 @@ Lần full trước: backend151/152 pass, một payment/admin race500 chưa tái
 | Hai logo source bị user xóa nằm ngoài task | Giữ nguyên/không stage hoặc restore; cleanup thuộc user |
 | outbox_dispatches/dispatch_attempts làm authoritative delivery cho một destination | Nhiều destination sau này cần schema evolution; không nhân đôi queue/state hiện tại |
 
-Chưa đóng P1b DoD: chỉ remote CI gate còn mở; public smoke có điều kiện deployment nên NOT RUN được ghi riêng. Không tự triển khai P1c.
+Đã đóng P1b DoD (cả local và remote GitHub Actions đều PASS). Public smoke có điều kiện deployment nên NOT RUN được ghi riêng. Không tự triển khai P1c.
 
-## Execution update — 27/11/2026 (Khóa sổ local trước Remote CI)
+## Execution update — 27/11/2026 (Khóa sổ P1b & Remote CI PASS)
 
-- **Sửa minor deferred filter:** `frontend/src/DeliveryPages.tsx` đã đọc và đồng bộ `status`/`channel` từ `useSearchParams()` theo allowlist (`READY`, `LEASED`, `RETRY`, `DELIVERED`, `COMPLETED`, `FAILED`; `IN_APP`, `WEBHOOK` chỉ trong Console). Link `/console/deliveries?status=FAILED` từ Overview nay khởi tạo đúng filter `FAILED` và đồng bộ khi đổi `<Select>`.
+- **Sửa minor deferred filter (`fc6681d`):** `frontend/src/DeliveryPages.tsx` đã đọc và đồng bộ `status`/`channel` từ `useSearchParams()` theo allowlist (`READY`, `LEASED`, `RETRY`, `DELIVERED`, `COMPLETED`, `FAILED`; `IN_APP`, `WEBHOOK` chỉ trong Console). Link `/console/deliveries?status=FAILED` từ Overview nay khởi tạo đúng filter `FAILED` và đồng bộ khi đổi `<Select>`.
 - **Dọn workspace:** Xóa `.tmp-*.log`, xóa thư mục chưa sử dụng `frontend/public/backgrond/` và `frontend/public/banner/`, khôi phục `logo/favicon.png` và `logo/logo.png` để giữ sạch working tree và không đóng gói ảnh thừa vào JAR.
+- **Sửa test-order flake phát hiện bởi Linux CI (`9411056`):** Ở lần chạy CI đầu tiên (`46020604985`), `OutboxLeaseIntegrationTest.failureIsRetriedAndEightAttemptsAreBounded` fail (`expected: 8 but was: 16`) do thứ tự chạy theo bảng chữ cái trên Linux khiến `DeliveryOperationsIntegrationTest` chạy trước trên cùng `PostgreSQLContainer` và để lại dispatch `IN_APP` chu kỳ 2 ở trạng thái `READY` (đã có sẵn 8 bản ghi `dispatch_attempts`). Đã bổ sung cô lập hàng đợi (`drainOutbox` trong `P1bIntegrationSupport.java`) và kiểm tra đúng dispatch mục tiêu ở `OutboxLeaseIntegrationTest`, `DeliveryOperationsIntegrationTest`, `NotificationIntegrationTest`, `WebhookIntegrationTest`.
 - **Kiểm chứng lại sau chỉnh sửa:**
   - Frontend (`frontend/`): `npm run format:check`, `npm run lint` (`--max-warnings 0`), `npm run test` (**20 files, 72/72 passed** gồm +2 test URL filter mới trong `DeliveryPages.test.tsx`), `npm run build` (`vite` đóng gói 8 static resources), `npm audit --audit-level=moderate` (0 vulnerabilities) — **PASS**.
   - Infra/migration fixture: `docker compose --env-file .env -f infra/compose.yaml config --quiet` và `python infra/prepare-migration-fixture.py` (V6 fixture từ `1051349`) — **PASS**.
   - Backend (`backend/`): `./mvnw.cmd -B -ntp -Pweb verify` — **PASS 157/157** (0 failed, 0 errors, 0 skipped), Spotless clean, đóng gói `frontend/dist` vào JAR.
   - Packaged runtime & E2E: `node infra/runtime-smoke.mjs` **PASS**; Compose `--profile app up --build -d app` healthy; `E2E_BASE_URL=http://127.0.0.1:18082 npm run test:e2e` — **PASS 60/60** (30 desktop + 30 mobile, 6.8m, bao gồm kiểm tra luồng `/console/overview` → `/console/deliveries?status=FAILED` → detail → retry trong `operations-recovery.spec.ts`); lưu ý ở lần chạy đầy đủ trước đó `[desktop] payment.spec.ts:328` từng timeout mặc định 5000ms khi `route.fetch()` chậm tạm thời, sau đó pass 9.1s khi chạy đơn lẻ và pass 60/60 toàn bộ suite (5.9s) ở lần chạy chính thức.
   - Đối soát chỉ đọc: `infra/reconcile.sql` qua `psql -U nexapay_app` — **PASS (`0 rows`, `COMMIT`)**.
+  - **Remote GitHub Actions CI (`9411056`):** [GitHub Actions run 46024851928](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) — **PASS** (`ubuntu-latest`, 10m47s): Frontend checks, V6 fixture, PostgreSQL integration & packaged backend, `runtime-smoke.mjs` + same-origin app startup, connected desktop/mobile E2E, và money reconciliation snapshot đều **success**. Public HTTPS/egress/edge smoke vẫn **NOT RUN** (chưa có public host/budget).
 
 - Final docs validation:31 Markdown files,174 case-correct local links/fences/table rows, P1b YAML refs/Python AST/Node syntax/Compose config and git diff whitespace **PASS**. Không chạy lại application suites cho thay đổi evidence/docs-only sau `8b53a34`.

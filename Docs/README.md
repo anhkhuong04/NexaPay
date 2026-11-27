@@ -1,8 +1,10 @@
 # NexaPay — Documentation baseline v0.2
 
-**Date:** 2026-11-01  
-**Updated:** 2026-11-02  
-**Status:** Accepted design baseline; P0 Wallet MVP DoD closed và P1a-01 Merchant/Wallet VERIFIED local + GitHub Actions (60 backend, 34 frontend unit, 28 E2E). P1a-02 Payment/Checkout VERIFIED local + GitHub Actions (74 backend/44 frontend unit/36 E2E); P1a-03 Refund VERIFIED local + GitHub Actions (85 backend/51 unit/44 E2E); P1a DoD/MM-09 closed.
+**Date:** 2026-11-01
+
+**Updated:** 2026-11-27
+
+**Status:** Accepted design baseline; P0 Wallet MVP DoD closed và P1a-01..03 DoD/MM-09 closed. P1b Operations & Delivery VERIFIED local + [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) (157 backend, 72 frontend unit, 60 E2E, runtime smoke, reconcile 0 findings); P1b DoD closed (public host/P1c chưa triển khai).
 
 ## Đọc theo thứ tự
 
@@ -31,7 +33,7 @@ Tên ba file vẫn có `_v0.1` để giữ link/open tabs; nội dung hiện t�
 1. P0-01 đã có frontend/backend/Compose, pinned tooling, DDL/Flyway/OpenAPI và tests identity/wallet. Xem [README chạy ứng dụng](../README.md).
 2. P0-02 đã có funding/ledger/quota/commands/recovery và CLI đối soát funding; xem plan/evidence bên dưới.
 3. P0-03 đã verified P2P/history, MM-01–08 và UI/recovery; evidence ở plan bên dưới.
-4. P0-04 đã verified recent activity, trạng thái quick actions trên Overview và đủ 10 điều P0 DoD; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41402042152). P1a-01 merchant đã verified; P1a-02 payment/checkout đã verified → P1a-03 refund đã verified, P1a gate closed; tiếp theo [P1b-01 Outbox & Notifications](<../Implementation Plan/P1b-01-outbox-notifications.md>) theo [roadmap toàn P1b](<../Implementation Plan/P1b-00-operations-delivery-roadmap.md>). P1b-01 đã implemented/tested local; P1b-02 đã implemented/tested local; P1b-03 đã implemented/tested local; P1b-04 đã implemented/tested local; P1b-05 đã implemented/tested local; P1b-06 đang kiểm chứng release, toàn phase chưa đóng DoD. Host/public demo chỉ chọn khi biết ngân sách; không cam kết chi phí hoặc ngày release.
+4. P0-04 đã verified recent activity, trạng thái quick actions trên Overview và đủ 10 điều P0 DoD; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41402042152). P1a-01 merchant đã verified; P1a-02 payment/checkout đã verified → P1a-03 refund đã verified, P1a gate closed. Toàn bộ P1b-01..06 đã verified local + [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) và đóng P1b DoD; bước tiếp theo theo lộ trình là P1c Mock Banking (khi được giao task) hoặc public demo nếu có host/ngân sách. Host/public demo chỉ chọn khi biết ngân sách; không cam kết chi phí hoặc ngày release.
 
 Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sách hosting. Các thông tin này không cản P0 local. Không có benchmark/test/deployment claim trong baseline khi chưa có evidence thực tế.
 
@@ -46,13 +48,13 @@ Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sá
 | P1a-01 Merchant & Wallet | [Plan và execution evidence](<../Implementation Plan/P1a-01-merchant-wallet.md>) | VERIFIED — 60 backend/34 frontend unit/28 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41408005480) |
 | P1a-02 Payment Request & Checkout | [Plan và execution evidence](<../Implementation Plan/P1a-02-payment-checkout.md>) | VERIFIED — 74 backend/44 frontend unit/36 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41415594033) |
 | P1a-03 Full/Partial Refund | [Plan và execution evidence](<../Implementation Plan/P1a-03-refunds.md>) | VERIFIED —85 backend/51 unit/44 E2E; P1a/MM-09 closed; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41441983900) |
-| P1b-00 Operations & Delivery roadmap | [Phân tích, dependencies và PB-01–12 gates](<../Implementation Plan/P1b-00-operations-delivery-roadmap.md>) | VERIFIED LOCAL — 157 backend / 72 unit / 60 E2E, restart PASS; chờ remote CI, DoD còn mở |
-| P1b-01 Outbox & Notifications | [Slice plan](<../Implementation Plan/P1b-01-outbox-notifications.md>) | VERIFIED LOCAL — final 157 backend / 72 unit / 60 E2E; evidence và CI gate ở 06 |
-| P1b-02 Console Access & Wallet Operations | [Slice plan](<../Implementation Plan/P1b-02-console-access-wallet-operations.md>) | VERIFIED LOCAL — final 157 backend / 72 unit / 60 E2E; evidence và CI gate ở 06 |
-| P1b-03 Webhook & Delivery Recovery | [Slice plan](<../Implementation Plan/P1b-03-webhook-delivery.md>) | VERIFIED LOCAL — final 157 backend / 72 unit / 60 E2E; evidence và CI gate ở 06 |
-| P1b-04 Console Investigation & Audit | [Slice plan](<../Implementation Plan/P1b-04-console-investigation.md>) | VERIFIED LOCAL — final 157 backend / 72 unit / 60 E2E; evidence và CI gate ở 06 |
-| P1b-05 Owned CSV Export | [Slice plan](<../Implementation Plan/P1b-05-owned-csv-export.md>) | VERIFIED LOCAL — final 157 backend / 72 unit / 60 E2E; evidence và CI gate ở 06 |
-| P1b-06 Release Readiness | [Slice plan](<../Implementation Plan/P1b-06-release-readiness.md>) | VERIFIED LOCAL — 157 backend / 72 unit / 60 E2E, restart PASS; chờ remote CI, DoD còn mở |
+| P1b-00 Operations & Delivery roadmap | [Phân tích, dependencies và PB-01–12 gates](<../Implementation Plan/P1b-00-operations-delivery-roadmap.md>) | VERIFIED — 157 backend / 72 unit / 60 E2E, restart PASS, P1b DoD closed; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
+| P1b-01 Outbox & Notifications | [Slice plan](<../Implementation Plan/P1b-01-outbox-notifications.md>) | VERIFIED — final 157 backend / 72 unit / 60 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
+| P1b-02 Console Access & Wallet Operations | [Slice plan](<../Implementation Plan/P1b-02-console-access-wallet-operations.md>) | VERIFIED — final 157 backend / 72 unit / 60 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
+| P1b-03 Webhook & Delivery Recovery | [Slice plan](<../Implementation Plan/P1b-03-webhook-delivery.md>) | VERIFIED — final 157 backend / 72 unit / 60 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
+| P1b-04 Console Investigation & Audit | [Slice plan](<../Implementation Plan/P1b-04-console-investigation.md>) | VERIFIED — final 157 backend / 72 unit / 60 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
+| P1b-05 Owned CSV Export | [Slice plan](<../Implementation Plan/P1b-05-owned-csv-export.md>) | VERIFIED — final 157 backend / 72 unit / 60 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
+| P1b-06 Release Readiness | [Slice plan](<../Implementation Plan/P1b-06-release-readiness.md>) | VERIFIED — 157 backend / 72 unit / 60 E2E, restart PASS, P1b DoD closed; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
 
 ## Artifacts implementation
 

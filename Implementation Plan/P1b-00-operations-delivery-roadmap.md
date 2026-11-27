@@ -2,7 +2,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** VERIFIED LOCAL — tất cả 6 slice đã implement, backend 157/157, frontend 72/72, E2E 60/60 và packaged restart PASS. Remote CI chưa pass nên P1b DoD chưa đóng.
+**Trạng thái:** VERIFIED — tất cả 6 slice đã implement, backend 157/157, frontend 72/72, E2E 60/60, packaged restart và đối soát PASS cả local lẫn [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928); P1b DoD closed.
 
 **Goal:** Hoàn thiện delivery bất đồng bộ, vận hành có phân quyền và xuất lịch sử an toàn trên nền P1a đã verified.
 
@@ -151,8 +151,8 @@ Smoke script tự quản lý JAR ở18081, DB theo `.env`; tránh xung đột ap
 - [x] P1b-04 implemented + local evidence; local release evidence ở06; remote CI pending.
 - [x] P1b-05 implemented + local evidence; local release evidence ở06; remote CI pending.
 - [x] P1b-06 local verification complete; actual evidence/matrix/runbook ở06.
-- [ ] Remote CI PASS cho final P1b commit; P1b DoD closed sau gate này.
+- [x] Remote CI PASS cho final P1b commit (`9411056`): [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928); P1b DoD closed.
 
-Chỉ đánh dấu slice/gate VERIFIED khi có command, exit/result, commit/runtime và hạn chế thực tế. Không dùng các số test P1a làm evidence P1b. Local implementation/verification đã hoàn tất; gate còn lại là **P1b-06 remote CI evidence**; P1c ngoài scope.
+Chỉ đánh dấu slice/gate VERIFIED khi có command, exit/result, commit/runtime và hạn chế thực tế. Không dùng các số test P1a làm evidence P1b. Toàn bộ local + CI verification cho P1b đã hoàn tất và đóng DoD; public deployment có điều kiện host/ngân sách (chưa chạy) và P1c ngoài scope.
 
 Execution 03/11/2026: P1b-03 receiver/transport/scoped delivery APIs/audited recovery/UI implemented locally; transport20, expanded delivery11 and connected desktop/mobile2 passed. P1b-04/05 complete locally, Important audit scope fixed by additive V10; backend157/157/frontend70/70/runtime restart passed; E2E60/60 passed; remote CI tracked in06.

@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** VERIFIED LOCAL — final backend 157/157, frontend 72/72, connected desktop/mobile 60/60, packaged restart passed; remote CI gate theo P1b-06 còn mở.
+**Trạng thái:** VERIFIED — final backend 157/157, frontend 72/72, connected desktop/mobile 60/60, packaged restart PASS; [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) PASS và đóng P1b DoD ở 06.
 
 **Goal:** Merchant quan sát được delivery, receiver xác thực/dedup, operator phục hồi FAILED delivery mà không tạo thêm payment/refund.
 

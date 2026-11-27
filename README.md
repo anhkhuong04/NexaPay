@@ -14,7 +14,7 @@ P0 Wallet MVP đã nghiệm thu local và
 [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/41402042152):
 50 backend, 26 frontend unit, 22 desktop/mobile E2E; reconciliation 0 findings.
 
-P1a và P1b đã triển khai. Bản P1b hiện tại verified local: **157 backend/72 unit/60 E2E**; đang chờ remote CI gate, xem [P1b release evidence](<Implementation Plan/P1b-06-release-readiness.md>). Counts/CI URLs của P0/P1a bên dưới là lịch sử từng increment.
+P1a và P1b đã triển khai và đóng DoD. Bản P1b hiện tại verified local + [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928): **157 backend/72 unit/60 E2E**, runtime smoke và đối soát 0 findings; xem [P1b release evidence](<Implementation Plan/P1b-06-release-readiness.md>). Counts/CI URLs của P0/P1a bên dưới là lịch sử từng increment.
 
 ## Chạy local
 
@@ -266,7 +266,7 @@ P1b notification/webhook/Console/CSV chưa thuộc increment này.
 
 ## P1b — Operations & Delivery
 
-Toàn phase đã triển khai sáu slice trong [P1b roadmap](<Implementation Plan/P1b-00-operations-delivery-roadmap.md>): outbox/notification, Console access/lock ví, signed webhook/recovery, investigation/audit, owned CSV và release readiness. **VERIFIED LOCAL: 157 backend / 72 frontend unit / 60 desktop-mobile E2E**, packaged restart PASS. Remote GitHub Actions cho P1b chưa có kết quả pass mới nhất nên DoD toàn phase chưa đóng; public host chưa triển khai. [Release matrix](<Implementation Plan/P1b-06-release-readiness.md>) ghi commands/artifacts/MM-01–09 và giới hạn. P1c mock bank chưa triển khai.
+Toàn phase đã triển khai và nghiệm thu sáu slice trong [P1b roadmap](<Implementation Plan/P1b-00-operations-delivery-roadmap.md>): outbox/notification, Console access/lock ví, signed webhook/recovery, investigation/audit, owned CSV và release readiness. **VERIFIED (local + [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928)): 157 backend / 72 frontend unit / 60 desktop-mobile E2E**, packaged restart PASS, đối soát 0 findings; DoD P1b đã đóng. Public host chưa triển khai. [Release matrix](<Implementation Plan/P1b-06-release-readiness.md>) ghi commands/artifacts/MM-01–09 và giới hạn. P1c mock bank chưa triển khai.
 
 
 ### P1b-02 Console local
@@ -284,4 +284,4 @@ Thay action bằng REVOKE để thu hồi; session cũ bị server từ chối n
 
 Đã có signed webhook/receiver durable dedup, owned delivery status/audited operator recovery, Console transaction/journal/audit/overview và owned CSV. CSV dùng cùng filters/list và một REPEATABLE READ snapshot, max10000 data rows; quá limit422, không truncate, user formula text được neutralize. Delivery FAILED không đổi kết quả payment/refund thành FAILED. Xem [runbook](Docs/operations/P1b-operations-runbook.md), [webhook contract](Docs/api/p1b-03.openapi.yaml), [investigation](Docs/api/p1b-04.openapi.yaml) và [CSV](Docs/api/p1b-05.openapi.yaml).
 
-Compose chạy owner-only migration job trước app; web process không nhận DB owner credential. Receiver mặc định disabled ngoài cấu hình rõ ràng; local example bật fixed loopback receiver với dummy key. Public host/HTTPS/egress smoke chưa chạy. Backend full 157/157, frontend 72/72 và full E2E 60/60 đã passed sau audit-scope/hardening/focus fixes và sửa khởi tạo/đồng bộ URL query filter (`status`/`channel`) ở màn delivery; migration V6→V10 và process restart được kiểm thật. Một review Important đã sửa bằng query_scope allowlist; minor FAILED link filter từ Overview đã được xử lý và kiểm chứng unit + E2E. Không dùng P1a CI URLs để chứng nhận P1b.
+Compose chạy owner-only migration job trước app; web process không nhận DB owner credential. Receiver mặc định disabled ngoài cấu hình rõ ràng; local example bật fixed loopback receiver với dummy key. Public host/HTTPS/egress smoke chưa chạy. Backend full 157/157, frontend 72/72, full E2E 60/60, runtime smoke và đối soát 0 findings đã passed cả local lẫn [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) (commit `9411056`) sau khi sửa URL query filter (`status`/`channel`) ở màn delivery và cô lập hàng đợi `outbox_dispatches` giữa các integration test trên PostgreSQL dùng chung; migration V6→V10 và process restart được kiểm thật. Một review Important đã sửa bằng query_scope allowlist; minor FAILED link filter từ Overview đã được xử lý và kiểm chứng unit + E2E.
