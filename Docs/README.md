@@ -46,13 +46,13 @@ Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sá
 | P1a-01 Merchant & Wallet | [Plan và execution evidence](<../Implementation Plan/P1a-01-merchant-wallet.md>) | VERIFIED — 60 backend/34 frontend unit/28 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41408005480) |
 | P1a-02 Payment Request & Checkout | [Plan và execution evidence](<../Implementation Plan/P1a-02-payment-checkout.md>) | VERIFIED — 74 backend/44 frontend unit/36 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41415594033) |
 | P1a-03 Full/Partial Refund | [Plan và execution evidence](<../Implementation Plan/P1a-03-refunds.md>) | VERIFIED —85 backend/51 unit/44 E2E; P1a/MM-09 closed; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41441983900) |
-| P1b-00 Operations & Delivery roadmap | [Phân tích, dependencies và PB-01–12 gates](<../Implementation Plan/P1b-00-operations-delivery-roadmap.md>) | VERIFIED LOCAL —157 backend/70 unit/60 E2E, restart PASS; remote CI NOT RUN, DoD còn mở |
-| P1b-01 Outbox & Notifications | [Slice plan](<../Implementation Plan/P1b-01-outbox-notifications.md>) | VERIFIED LOCAL — final157 backend/70 unit/60 E2E; evidence và CI gate ở06 |
-| P1b-02 Console Access & Wallet Operations | [Slice plan](<../Implementation Plan/P1b-02-console-access-wallet-operations.md>) | VERIFIED LOCAL — final157 backend/70 unit/60 E2E; evidence và CI gate ở06 |
-| P1b-03 Webhook & Delivery Recovery | [Slice plan](<../Implementation Plan/P1b-03-webhook-delivery.md>) | VERIFIED LOCAL — final157 backend/70 unit/60 E2E; evidence và CI gate ở06 |
-| P1b-04 Console Investigation & Audit | [Slice plan](<../Implementation Plan/P1b-04-console-investigation.md>) | VERIFIED LOCAL — final157 backend/70 unit/60 E2E; evidence và CI gate ở06 |
-| P1b-05 Owned CSV Export | [Slice plan](<../Implementation Plan/P1b-05-owned-csv-export.md>) | VERIFIED LOCAL — final157 backend/70 unit/60 E2E; evidence và CI gate ở06 |
-| P1b-06 Release Readiness | [Slice plan](<../Implementation Plan/P1b-06-release-readiness.md>) | VERIFIED LOCAL —157 backend/70 unit/60 E2E, restart PASS; remote CI NOT RUN, DoD còn mở |
+| P1b-00 Operations & Delivery roadmap | [Phân tích, dependencies và PB-01–12 gates](<../Implementation Plan/P1b-00-operations-delivery-roadmap.md>) | VERIFIED LOCAL — 157 backend / 72 unit / 60 E2E, restart PASS; chờ remote CI, DoD còn mở |
+| P1b-01 Outbox & Notifications | [Slice plan](<../Implementation Plan/P1b-01-outbox-notifications.md>) | VERIFIED LOCAL — final 157 backend / 72 unit / 60 E2E; evidence và CI gate ở 06 |
+| P1b-02 Console Access & Wallet Operations | [Slice plan](<../Implementation Plan/P1b-02-console-access-wallet-operations.md>) | VERIFIED LOCAL — final 157 backend / 72 unit / 60 E2E; evidence và CI gate ở 06 |
+| P1b-03 Webhook & Delivery Recovery | [Slice plan](<../Implementation Plan/P1b-03-webhook-delivery.md>) | VERIFIED LOCAL — final 157 backend / 72 unit / 60 E2E; evidence và CI gate ở 06 |
+| P1b-04 Console Investigation & Audit | [Slice plan](<../Implementation Plan/P1b-04-console-investigation.md>) | VERIFIED LOCAL — final 157 backend / 72 unit / 60 E2E; evidence và CI gate ở 06 |
+| P1b-05 Owned CSV Export | [Slice plan](<../Implementation Plan/P1b-05-owned-csv-export.md>) | VERIFIED LOCAL — final 157 backend / 72 unit / 60 E2E; evidence và CI gate ở 06 |
+| P1b-06 Release Readiness | [Slice plan](<../Implementation Plan/P1b-06-release-readiness.md>) | VERIFIED LOCAL — 157 backend / 72 unit / 60 E2E, restart PASS; chờ remote CI, DoD còn mở |
 
 ## Artifacts implementation
 

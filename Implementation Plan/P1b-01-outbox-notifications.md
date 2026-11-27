@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** VERIFIED LOCAL — final backend157/157, frontend70/70, connected desktop/mobile60/60, packaged restart passed; remote CI gate theo P1b-06 còn mở.
+**Trạng thái:** VERIFIED LOCAL — final backend 157/157, frontend 72/72, connected desktop/mobile 60/60, packaged restart passed; remote CI gate theo P1b-06 còn mở.
 
 **Goal:** Successful money commands tạo fact atomic và notification bền vững cho đúng người, không phụ thuộc thành công của delivery.
 

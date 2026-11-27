@@ -2,7 +2,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** VERIFIED LOCAL — tất cả6 slice đã implement, backend157/157, frontend70/70, E2E60/60 và packaged restart PASS. Remote CI chưa chạy nên P1b DoD chưa đóng.
+**Trạng thái:** VERIFIED LOCAL — tất cả 6 slice đã implement, backend 157/157, frontend 72/72, E2E 60/60 và packaged restart PASS. Remote CI chưa pass nên P1b DoD chưa đóng.
 
 **Goal:** Hoàn thiện delivery bất đồng bộ, vận hành có phân quyền và xuất lịch sử an toàn trên nền P1a đã verified.
 

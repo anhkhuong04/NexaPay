@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** VERIFIED LOCAL — final backend157/157, frontend70/70, connected desktop/mobile60/60, packaged restart passed; remote CI gate theo P1b-06 còn mở.
+**Trạng thái:** VERIFIED LOCAL — final backend 157/157, frontend 72/72, connected desktop/mobile 60/60, packaged restart passed; remote CI gate theo P1b-06 còn mở.
 
 **Goal:** Merchant quan sát được delivery, receiver xác thực/dedup, operator phục hồi FAILED delivery mà không tạo thêm payment/refund.
 

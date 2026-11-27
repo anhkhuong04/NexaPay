@@ -4,7 +4,7 @@
 
 **Ngày:** 02/11/2026
 
-**Trạng thái:** VERIFIED LOCAL — backend157/157, frontend70/70, E2E60/60, packaged restart passed; remote CI gate còn mở, P1b DoD chưa đóng.
+**Trạng thái:** VERIFIED LOCAL — backend 157/157, frontend 72/72, E2E 60/60, packaged restart passed; chờ remote CI gate nên P1b DoD chưa đóng.
 
 **Goal:** Đóng P1b DoD bằng kiểm chứng integrated behavior, recovery, security và retained data; bàn giao runbook vận hành local/CI.
 
@@ -99,7 +99,7 @@ MM-10/11 là P1c, không dùng làm outbox gates và không triển khai trong p
 
 Một reviewer fresh/read-only đã xem toàn branch `b236548..a8a78a5`: không Critical hoặc lỗi làm sai tiền; một Important về query audit scope đã được tái hiện RED3, bổ sung V10/allowlist/API/UI, targeted GREEN15/15 (audit5, race7, architecture3), full backend157/157 không fail/error/skip. UI RED→GREEN4; full frontend70/70/format/lint/build passed. Full E2E60/60 đã pass sau fix; không dispatch vòng review thứ hai.
 
-Minor deferred: link overview `/console/deliveries?status=FAILED` chưa khởi tạo filter từ URL; người dùng vẫn chọn FAILED thủ công. Không ảnh hưởng authorization/dữ liệu/tiền.
+Minor deferred tại mốc `8b53a34` (đã xử lý ở bản cập nhật 27/11/2026 bên dưới): link overview `/console/deliveries?status=FAILED` trước đó chưa khởi tạo filter từ URL; người dùng phải chọn FAILED thủ công. Không ảnh hưởng authorization/dữ liệu/tiền.
 
 Quyết định giữ scope/bằng chứng: public HTTPS/DNS/egress/edge chưa có host nên NOT RUN; GitHub Actions chưa chạy đúng final commit nên CI NOT RUN; final test delta do executor kiểm chứng; P1c/P2, nhiều OWNER/merchant/destination/broker/instance ngoài baseline; fixture reservation không chứng minh tám process crash vật lý (real HTTP503x8 và actual packaged restart kiểm riêng); axe giữ raw report và chỉ phân loại đúng direct-body Tabster focus proxies, không claim WCAG certification; hai logo source bị xóa là thay đổi ngoài task, không stage/restore.
 
@@ -144,6 +144,17 @@ Lần full trước: backend151/152 pass, một payment/admin race500 chưa tái
 | Hai logo source bị user xóa nằm ngoài task | Giữ nguyên/không stage hoặc restore; cleanup thuộc user |
 | outbox_dispatches/dispatch_attempts làm authoritative delivery cho một destination | Nhiều destination sau này cần schema evolution; không nhân đôi queue/state hiện tại |
 
-Chưa đóng P1b DoD: chỉ remote CI gate còn mở; public smoke có điều kiện deployment nên NOT RUN được ghi riêng. Minor deferred: FAILED link từ overview chưa initialize filter; dùng filter FAILED thủ công. Không tự triển khai P1c.
+Chưa đóng P1b DoD: chỉ remote CI gate còn mở; public smoke có điều kiện deployment nên NOT RUN được ghi riêng. Không tự triển khai P1c.
+
+## Execution update — 27/11/2026 (Khóa sổ local trước Remote CI)
+
+- **Sửa minor deferred filter:** `frontend/src/DeliveryPages.tsx` đã đọc và đồng bộ `status`/`channel` từ `useSearchParams()` theo allowlist (`READY`, `LEASED`, `RETRY`, `DELIVERED`, `COMPLETED`, `FAILED`; `IN_APP`, `WEBHOOK` chỉ trong Console). Link `/console/deliveries?status=FAILED` từ Overview nay khởi tạo đúng filter `FAILED` và đồng bộ khi đổi `<Select>`.
+- **Dọn workspace:** Xóa `.tmp-*.log`, xóa thư mục chưa sử dụng `frontend/public/backgrond/` và `frontend/public/banner/`, khôi phục `logo/favicon.png` và `logo/logo.png` để giữ sạch working tree và không đóng gói ảnh thừa vào JAR.
+- **Kiểm chứng lại sau chỉnh sửa:**
+  - Frontend (`frontend/`): `npm run format:check`, `npm run lint` (`--max-warnings 0`), `npm run test` (**20 files, 72/72 passed** gồm +2 test URL filter mới trong `DeliveryPages.test.tsx`), `npm run build` (`vite` đóng gói 8 static resources), `npm audit --audit-level=moderate` (0 vulnerabilities) — **PASS**.
+  - Infra/migration fixture: `docker compose --env-file .env -f infra/compose.yaml config --quiet` và `python infra/prepare-migration-fixture.py` (V6 fixture từ `1051349`) — **PASS**.
+  - Backend (`backend/`): `./mvnw.cmd -B -ntp -Pweb verify` — **PASS 157/157** (0 failed, 0 errors, 0 skipped), Spotless clean, đóng gói `frontend/dist` vào JAR.
+  - Packaged runtime & E2E: `node infra/runtime-smoke.mjs` **PASS**; Compose `--profile app up --build -d app` healthy; `E2E_BASE_URL=http://127.0.0.1:18082 npm run test:e2e` — **PASS 60/60** (30 desktop + 30 mobile, 6.8m, bao gồm kiểm tra luồng `/console/overview` → `/console/deliveries?status=FAILED` → detail → retry trong `operations-recovery.spec.ts`); lưu ý ở lần chạy đầy đủ trước đó `[desktop] payment.spec.ts:328` từng timeout mặc định 5000ms khi `route.fetch()` chậm tạm thời, sau đó pass 9.1s khi chạy đơn lẻ và pass 60/60 toàn bộ suite (5.9s) ở lần chạy chính thức.
+  - Đối soát chỉ đọc: `infra/reconcile.sql` qua `psql -U nexapay_app` — **PASS (`0 rows`, `COMMIT`)**.
 
 - Final docs validation:31 Markdown files,174 case-correct local links/fences/table rows, P1b YAML refs/Python AST/Node syntax/Compose config and git diff whitespace **PASS**. Không chạy lại application suites cho thay đổi evidence/docs-only sau `8b53a34`.
