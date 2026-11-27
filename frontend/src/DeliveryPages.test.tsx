@@ -1,5 +1,6 @@
 import { afterEach, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Routes, Route, Outlet } from "react-router-dom";
 import { FluentProvider } from "@fluentui/react-components";
@@ -25,20 +26,15 @@ const item: Delivery = {
   amount: "10000",
   currency: "VND",
 };
-function setup(consoleMode: boolean) {
-  const path = consoleMode
-    ? "/console/deliveries/:id"
-    : "/business/webhook-deliveries/:id";
+function setup(consoleMode: boolean, initialEntry?: string) {
+  const listPath = consoleMode
+    ? "/console/deliveries"
+    : "/business/webhook-deliveries";
+  const detailPath = `${listPath}/:id`;
   render(
     <FluentProvider theme={theme}>
       <QueryClientProvider client={makeQueryClient()}>
-        <MemoryRouter
-          initialEntries={[
-            consoleMode
-              ? "/console/deliveries/delivery"
-              : "/business/webhook-deliveries/delivery",
-          ]}
-        >
+        <MemoryRouter initialEntries={[initialEntry ?? `${listPath}/delivery`]}>
           <Routes>
             <Route
               element={
@@ -51,7 +47,8 @@ function setup(consoleMode: boolean) {
                 />
               }
             >
-              <Route path={path} element={<DeliveryPage />} />
+              <Route path={listPath} element={<DeliveryPage />} />
+              <Route path={detailPath} element={<DeliveryPage />} />
             </Route>
           </Routes>
         </MemoryRouter>
@@ -95,4 +92,46 @@ it("only failed operator delivery offers recovery", async () => {
   expect(
     screen.queryByRole("button", { name: "Gửi lại delivery" }),
   ).not.toBeInTheDocument();
+});
+it("initializes and updates delivery filters from URL search params", async () => {
+  const user = userEvent.setup();
+  const list = vi
+    .spyOn(deliveryApi, "list")
+    .mockResolvedValue({ items: [item], nextCursor: null });
+  setup(true, "/console/deliveries?status=FAILED&channel=WEBHOOK");
+  expect(await screen.findByText("payment.succeeded · WEBHOOK")).toBeVisible();
+  expect(screen.getByLabelText("Trạng thái delivery")).toHaveValue("FAILED");
+  expect(screen.getByLabelText("Kênh")).toHaveValue("WEBHOOK");
+  expect(list).toHaveBeenCalledWith(
+    { console: true, merchantId: "merchant" },
+    "FAILED",
+    "WEBHOOK",
+    undefined,
+    expect.any(AbortSignal),
+  );
+  await user.selectOptions(screen.getByLabelText("Trạng thái delivery"), "");
+  await waitFor(() =>
+    expect(list).toHaveBeenLastCalledWith(
+      { console: true, merchantId: "merchant" },
+      "",
+      "WEBHOOK",
+      undefined,
+      expect.any(AbortSignal),
+    ),
+  );
+});
+it("ignores unknown URL filter params and console-only channel in business mode", async () => {
+  const list = vi
+    .spyOn(deliveryApi, "list")
+    .mockResolvedValue({ items: [], nextCursor: null });
+  setup(false, "/business/webhook-deliveries?status=INVALID&channel=IN_APP");
+  expect(await screen.findByText("Chưa có delivery phù hợp.")).toBeVisible();
+  expect(screen.getByLabelText("Trạng thái delivery")).toHaveValue("");
+  expect(list).toHaveBeenCalledWith(
+    { console: false, merchantId: "merchant" },
+    "",
+    "",
+    undefined,
+    expect.any(AbortSignal),
+  );
 });

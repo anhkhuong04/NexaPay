@@ -92,7 +92,12 @@ test("operator recovers an expired final delivery lease with reason while money 
       business.getByRole("button", { name: "Gửi lại delivery" }),
     ).toHaveCount(0);
     role(operator, "GRANT");
-    await page.goto(`/console/deliveries/${delivery.id}`);
+    await page.goto("/console/overview");
+    await page.getByRole("link", { name: "Tra cứu delivery" }).click();
+    await expect(page).toHaveURL("/console/deliveries?status=FAILED");
+    await expect(page.getByLabel("Trạng thái delivery")).toHaveValue("FAILED");
+    await page.locator(`a[href="/console/deliveries/${delivery.id}"]`).click();
+    await expect(page).toHaveURL(`/console/deliveries/${delivery.id}`);
     await page.getByRole("button", { name: "Gửi lại delivery" }).click();
     await expect(
       page.getByRole("textbox", { name: "Lý do", exact: true }),

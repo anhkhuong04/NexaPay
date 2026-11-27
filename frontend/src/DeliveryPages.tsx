@@ -23,11 +23,22 @@ import {
   useLocation,
   useOutletContext,
   useParams,
+  useSearchParams,
 } from "react-router-dom";
 import { type Session, errorMessage } from "./api";
 import { deliveryApi, type Delivery, type DeliveryScope } from "./delivery";
 import { FetchError, Loading, Notice } from "./components";
 import { formatMoney } from "./validation";
+
+const DELIVERY_STATUSES = [
+  "READY",
+  "LEASED",
+  "RETRY",
+  "DELIVERED",
+  "COMPLETED",
+  "FAILED",
+] as const;
+const DELIVERY_CHANNELS = ["IN_APP", "WEBHOOK"] as const;
 
 export function DeliveryPage() {
   const session = useOutletContext<Session>();
@@ -54,8 +65,25 @@ function DeliveryView({
   id?: string;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const [status, setStatus] = useState("");
-  const [channel, setChannel] = useState("");
+  const [params, setParams] = useSearchParams();
+  const rawStatus = params.get("status") ?? "";
+  const status = (DELIVERY_STATUSES as readonly string[]).includes(rawStatus)
+    ? rawStatus
+    : "";
+  const rawChannel = params.get("channel") ?? "";
+  const channel =
+    scope.console &&
+    (DELIVERY_CHANNELS as readonly string[]).includes(rawChannel)
+      ? rawChannel
+      : "";
+  function updateFilter(nextStatus: string, nextChannel: string) {
+    const next = new URLSearchParams(params);
+    if (nextStatus) next.set("status", nextStatus);
+    else next.delete("status");
+    if (scope.console && nextChannel) next.set("channel", nextChannel);
+    else next.delete("channel");
+    setParams(next);
+  }
   const key = scope.console
     ? ["console", actor, "deliveries"]
     : ["deliveries", actor, "BUSINESS", scope.merchantId];
@@ -207,16 +235,12 @@ function DeliveryView({
         <section className="card">
           <div className="console-filters">
             <Field label="Trạng thái delivery">
-              <Select value={status} onChange={(_, d) => setStatus(d.value)}>
+              <Select
+                value={status}
+                onChange={(_, d) => updateFilter(d.value, channel)}
+              >
                 <option value="">Tất cả</option>
-                {[
-                  "READY",
-                  "LEASED",
-                  "RETRY",
-                  "DELIVERED",
-                  "COMPLETED",
-                  "FAILED",
-                ].map((s) => (
+                {DELIVERY_STATUSES.map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </Select>
@@ -225,11 +249,12 @@ function DeliveryView({
               <Field label="Kênh">
                 <Select
                   value={channel}
-                  onChange={(_, d) => setChannel(d.value)}
+                  onChange={(_, d) => updateFilter(status, d.value)}
                 >
                   <option value="">Tất cả</option>
-                  <option>IN_APP</option>
-                  <option>WEBHOOK</option>
+                  {DELIVERY_CHANNELS.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
                 </Select>
               </Field>
             )}
