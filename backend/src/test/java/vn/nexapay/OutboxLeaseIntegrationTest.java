@@ -2,13 +2,28 @@ package vn.nexapay;
 
 import static org.assertj.core.api.Assertions.*;
 
+import java.util.UUID;
 import java.util.concurrent.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import vn.nexapay.notification.OutboxStore;
+import vn.nexapay.shared.ActorPrincipal;
 
 class OutboxLeaseIntegrationTest extends P1bIntegrationSupport {
   @Autowired OutboxStore store;
+
+  @BeforeEach
+  void cleanInAppQueue() {
+    drainOutbox(store, "IN_APP");
+  }
+
+  UUID dispatch(ActorPrincipal a) {
+    return db.queryForObject(
+        "SELECT d.id FROM outbox_dispatches d JOIN event_recipients r ON r.event_id=d.event_id WHERE r.user_id=? AND d.consumer='IN_APP' ORDER BY d.id LIMIT 1",
+        UUID.class,
+        a.id());
+  }
 
   @Test
   void twoWorkersClaimDisjointLeases() throws Exception {
@@ -28,10 +43,13 @@ class OutboxLeaseIntegrationTest extends P1bIntegrationSupport {
 
   @Test
   void expiredLeaseRecoversAndStaleTokenCannotAcknowledge() {
-    fund(actor());
+    var a = actor();
+    fund(a);
+    var expected = dispatch(a);
     var claim = store.claim("IN_APP");
     assertThat(claim).isPresent();
     var first = claim.orElseThrow();
+    assertThat(first.id()).isEqualTo(expected);
     owner()
         .update(
             "UPDATE outbox_dispatches SET lease_until=clock_timestamp()-interval '1 second' WHERE id=?",
@@ -45,10 +63,14 @@ class OutboxLeaseIntegrationTest extends P1bIntegrationSupport {
 
   @Test
   void failureIsRetriedAndEightAttemptsAreBounded() {
-    fund(actor());
+    var a = actor();
+    fund(a);
+    var expected = dispatch(a);
     var current = store.claim("IN_APP");
     assertThat(current).isPresent();
     var id = current.orElseThrow().id();
+    assertThat(id).isEqualTo(expected);
+    assertThat(current.orElseThrow().cycle()).isEqualTo(1);
     for (int n = 1; n <= 8; n++) {
       var lease = current.orElseThrow();
       assertThat(lease.attempt()).isEqualTo(n);

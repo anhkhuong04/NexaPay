@@ -150,4 +150,16 @@ abstract class P1bIntegrationSupport {
   void healthy() {
     assertThat(db.queryForList("SELECT * FROM reconciliation_findings()")).isEmpty();
   }
+
+  protected void drainOutbox(vn.nexapay.notification.OutboxStore store, String consumer) {
+    owner()
+        .update(
+            "UPDATE outbox_dispatches SET next_at=clock_timestamp()-interval '1 second', lease_until=CASE WHEN status='LEASED' THEN clock_timestamp()-interval '1 second' ELSE NULL END WHERE consumer=? AND status IN ('READY','RETRY','LEASED')",
+            consumer);
+    while (true) {
+      var next = store.claim(consumer);
+      if (next.isEmpty()) return;
+      store.complete(next.get());
+    }
+  }
 }

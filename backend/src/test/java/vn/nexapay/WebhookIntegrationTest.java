@@ -154,6 +154,7 @@ class WebhookIntegrationTest extends P1bIntegrationSupport {
 
   @BeforeEach
   void setupReceiver() {
+    drainOutbox(store, "WEBHOOK");
     receiver.set(mvc);
     forcedStatus.set(200);
     seen.clear();

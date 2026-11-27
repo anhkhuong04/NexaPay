@@ -91,6 +91,7 @@ class DeliveryOperationsIntegrationTest extends P1bIntegrationSupport {
   }
 
   UUID delivery(ActorPrincipal a) {
+    drainOutbox(store, "IN_APP");
     fund(a);
     return db.queryForObject(
         "SELECT d.id FROM outbox_dispatches d JOIN event_recipients r ON r.event_id=d.event_id WHERE r.user_id=? ORDER BY d.id LIMIT 1",
@@ -107,6 +108,7 @@ class DeliveryOperationsIntegrationTest extends P1bIntegrationSupport {
               "UPDATE outbox_dispatches SET next_at=clock_timestamp()-interval '1 second' WHERE id=?",
               id);
       var lease = store.claim("IN_APP").orElseThrow();
+      assertThat(lease.id()).isEqualTo(id);
       store.fail(lease, "PROJECTION_UNAVAILABLE");
     }
   }

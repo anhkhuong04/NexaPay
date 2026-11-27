@@ -16,6 +16,7 @@ class NotificationIntegrationTest extends P1bIntegrationSupport {
 
   @Test
   void projectionAndAckCommitTogether() {
+    drainOutbox(store, "IN_APP");
     fund(actor());
     var lease = store.claim("IN_APP").orElseThrow();
     org.mockito.Mockito.doReturn(false).when(store).complete(lease);
@@ -41,9 +42,10 @@ class NotificationIntegrationTest extends P1bIntegrationSupport {
 
   @Test
   void duplicateEventCreatesOneRecipientNotification() throws Exception {
+    drainOutbox(store, "IN_APP");
     var a = actor();
     fund(a);
-    for (int i = 0; i < 100; i++) {
+    while (true) {
       var lease = store.claim("IN_APP");
       if (lease.isEmpty()) break;
       consumer.process(lease.orElseThrow());
