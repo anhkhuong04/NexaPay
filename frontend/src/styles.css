@@ -676,6 +676,62 @@ strong {
   letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
 }
+.balance-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+.balance-breakdown-item span {
+  display: block;
+  font-size: 12px;
+  color: #d8ebe6;
+}
+.balance-breakdown-item strong {
+  display: block;
+  font-size: 16px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.mockbank-balance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.mockbank-balance-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mockbank-status-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(140px, auto) 1fr;
+  gap: 8px 16px;
+  margin: 16px 0;
+}
+.detail-grid dt {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.detail-grid dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .balance-bottom {
   margin-top: auto;
   padding-top: 28px;

@@ -85,7 +85,11 @@ public class NotificationQueries {
                     type.equals("refund.succeeded")
                         ? "/business/refunds/" + operation
                         : "/business/transactions";
-              else {
+              else if (type.startsWith("deposit.")
+                  || type.startsWith("withdrawal.")
+                  || type.startsWith("mockbank.")) {
+                link = "/app/mock-bank/operations/" + operation;
+              } else {
                 String op =
                     switch (type) {
                       case "funding.succeeded" -> "DEMO_FUNDING";

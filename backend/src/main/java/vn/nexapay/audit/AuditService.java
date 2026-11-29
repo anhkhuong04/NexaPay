@@ -42,6 +42,8 @@ public class AuditService {
               Set.of("status", "walletStatus", "searchKind", "searchId", "limit", "cursorProvided"),
           "CONSOLE_DELIVERIES_QUERIED", Set.of("status", "channel", "limit", "cursorProvided"),
           "CONSOLE_DELIVERY_ATTEMPTS_VIEWED", Set.of("limit", "cursorProvided"),
+          "CONSOLE_MOCK_BANK_QUERIED",
+              Set.of("operationType", "status", "walletId", "limit", "cursorProvided"),
           "CONSOLE_OVERVIEW_VIEWED", Set.of("from", "to", "deliveryScope"));
 
   /** Only bounded query shape/IDs are stored; never raw search text, cursors or results. */
@@ -57,13 +59,25 @@ public class AuditService {
           if (value == null || value.equals("")) return;
           Object normalized =
               switch (key) {
-                case "accountId", "transactionId", "actorId", "resourceId", "searchId" ->
+                case "accountId",
+                        "transactionId",
+                        "actorId",
+                        "resourceId",
+                        "searchId",
+                        "walletId" ->
                     value instanceof UUID id ? id.toString() : null;
                 case "from", "to" -> value instanceof java.time.Instant at ? at.toString() : null;
                 case "limit" -> value instanceof Integer n && n >= 1 && n <= 100 ? n : null;
                 case "cursorProvided" -> value instanceof Boolean b ? b : null;
                 case "operationType" ->
-                    Set.of("FUNDING", "TRANSFER", "PAYMENT", "REFUND").contains(value)
+                    Set.of(
+                                "FUNDING",
+                                "TRANSFER",
+                                "PAYMENT",
+                                "REFUND",
+                                "MOCK_DEPOSIT",
+                                "MOCK_WITHDRAWAL")
+                            .contains(value)
                         ? value
                         : null;
                 case "status" ->
@@ -71,6 +85,8 @@ public class AuditService {
                                 "ACTIVE",
                                 "DISABLED",
                                 "LOCKED",
+                                "PENDING",
+                                "NEEDS_REVIEW",
                                 "SUCCEEDED",
                                 "FAILED",
                                 "READY",
@@ -142,6 +158,29 @@ public class AuditService {
       UUID actor, String operation, UUID resource, String status, String correlation) {
     repository.save(
         new AuditEvent(actor, operation, resource, correlation, clock.instant(), status));
+  }
+
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void operationEvent(
+      UUID actor,
+      String action,
+      UUID resource,
+      String outcome,
+      String reason,
+      String before,
+      String after,
+      String correlation) {
+    db.update(
+        "INSERT INTO audit_events(id,actor_id,action,resource_id,outcome,correlation_id,reason,before_state,after_state,occurred_at) VALUES(?,?,?,?,?,?,?,?,?,clock_timestamp())",
+        UUID.randomUUID(),
+        actor,
+        action,
+        resource,
+        outcome,
+        correlation,
+        reason,
+        before,
+        after);
   }
 
   @Transactional(propagation = Propagation.MANDATORY)

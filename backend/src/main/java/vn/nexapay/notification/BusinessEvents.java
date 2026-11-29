@@ -82,6 +82,27 @@ public class BusinessEvents {
     return id;
   }
 
+  @Transactional(propagation = Propagation.MANDATORY)
+  public UUID publishMockBank(
+      String type,
+      UUID operationId,
+      long aggregateVersion,
+      UUID recipientUserId,
+      java.time.Instant occurredAt,
+      Map<String, Object> data) {
+    return append(
+        new EventDraft(
+            type,
+            "MOCK_BANK",
+            operationId,
+            aggregateVersion,
+            occurredAt,
+            1,
+            data,
+            List.of(NotificationTarget.personal(recipientUserId)),
+            null));
+  }
+
   private void enqueue(UUID event, String consumer) {
     db.update(
         "INSERT INTO outbox_dispatches(id,event_id,consumer,destination_key) VALUES(?,?,?,?)",

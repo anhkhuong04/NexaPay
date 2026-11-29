@@ -17,10 +17,16 @@ export interface FundingCapabilities {
 }
 export interface CommandResult {
   key: string;
-  operationType: "DEMO_FUNDING" | "TRANSFER" | "PAYMENT" | "REFUND";
+  operationType:
+    | "DEMO_FUNDING"
+    | "TRANSFER"
+    | "PAYMENT"
+    | "REFUND"
+    | "MOCK_DEPOSIT"
+    | "MOCK_WITHDRAWAL";
   resourceId: string;
-  status: "SUCCEEDED" | "FAILED";
-  originalHttpStatus: 201 | 422;
+  status: "SUCCEEDED" | "FAILED" | "PENDING" | "NEEDS_REVIEW";
+  originalHttpStatus: 201 | 202 | 422;
   createdAt: string;
   result: {
     amount?: string;
@@ -35,8 +41,11 @@ export interface CommandResult {
     requestRef?: string;
     paymentId?: string;
     merchantId?: string;
+    operationId?: string;
+    bankCode?: string;
+    holdAccountId?: string;
   };
-  error: { code?: string; message?: string };
+  error: { code?: string; message?: string } | null;
 }
 export interface CommandPage {
   items: CommandResult[];

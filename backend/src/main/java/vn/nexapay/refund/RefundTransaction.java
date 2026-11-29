@@ -81,8 +81,8 @@ public class RefundTransaction {
         throw new IllegalStateException("Invalid refund account graph");
       if (!source.status().equals("ACTIVE")) error = "WALLET_LOCKED";
       else if (source.balance() < amount) error = "INSUFFICIENT_FUNDS";
-      else if (dest.balance() > AccountLimits.CUSTOMER_MAX - amount)
-        error = "BALANCE_LIMIT_EXCEEDED";
+      else if (dest.balance() + posting.heldBalance(p.payerAccount())
+          > AccountLimits.CUSTOMER_MAX - amount) error = "BALANCE_LIMIT_EXCEEDED";
       // Original payer LOCKED still receives this obligation; never choose a destination from
       // client input.
     }

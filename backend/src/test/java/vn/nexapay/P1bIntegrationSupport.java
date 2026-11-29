@@ -29,7 +29,8 @@ import vn.nexapay.identity.RegistrationTransaction;
 import vn.nexapay.shared.*;
 import vn.nexapay.wallet.WalletService;
 
-@SpringBootTest(properties = "nexapay.delivery.worker-enabled=false")
+@SpringBootTest(
+    properties = {"nexapay.delivery.worker-enabled=false", "nexapay.mockbank.worker-enabled=false"})
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
 abstract class P1bIntegrationSupport {

@@ -87,10 +87,19 @@ class P1bMigrationIntegrationTest {
           table.equals("audit_events")
               ? "(to_jsonb(t)-ARRAY['actor_kind','reason','before_state','after_state','operator_ref','query_scope'])"
               : "to_jsonb(t)";
+      String filter = table.equals("ledger_accounts") ? " WHERE account_type<>'MOCK_CLEARING'" : "";
       result.put(
           table,
           db.queryForList(
-              "SELECT " + value + "::text FROM " + table + " t ORDER BY " + value + "::text",
+              "SELECT "
+                  + value
+                  + "::text FROM "
+                  + table
+                  + " t"
+                  + filter
+                  + " ORDER BY "
+                  + value
+                  + "::text",
               String.class));
     }
     return result;

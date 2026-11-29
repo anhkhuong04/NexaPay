@@ -41,6 +41,12 @@ import { Brand, FetchError, Loading, Notice, WalletPanel } from "./components";
 import { replaceActor, safeReturnTo, sessionOptions } from "./session";
 import { displayName, loginSchema, registerSchema } from "./validation";
 import { FundingPage, CommandsPage } from "./FundingPages";
+import {
+  ConsoleMockBankPage,
+  MockBankOperationDetailPage,
+  MockDepositPage,
+  MockWithdrawalPage,
+} from "./MockBankPages";
 import { SendPage, HistoryPage, TransactionPage } from "./TransferPages";
 import { RecentActivity, recentActivityKey } from "./RecentActivity";
 import { OverviewActions } from "./OverviewActions";
@@ -484,6 +490,7 @@ function AppShell({ session }: { session: Session }) {
           <nav aria-label="Console">
             <NavLink to="/console/overview">Tổng quan</NavLink>
             <NavLink to="/console/transactions">Giao dịch</NavLink>
+            <NavLink to="/console/mock-bank">Đối soát ngân hàng</NavLink>
             <NavLink to="/console/audit">Audit</NavLink>
             <NavLink to="/console/deliveries">Delivery</NavLink>
             <NavLink to="/console/users">
@@ -526,6 +533,14 @@ function AppShell({ session }: { session: Session }) {
             <NavLink to="/app/send">
               <ArrowRight24Regular aria-hidden />
               Chuyển tiền
+            </NavLink>
+            <NavLink to="/app/deposit">
+              <Wallet24Regular aria-hidden />
+              Nạp ngân hàng
+            </NavLink>
+            <NavLink to="/app/withdraw">
+              <Wallet24Regular aria-hidden />
+              Rút ngân hàng
             </NavLink>
             <NavLink to="/app/transactions">
               <ArrowClockwise24Regular aria-hidden />
@@ -881,6 +896,8 @@ export function App() {
             <Route path="audit" element={<ConsoleInvestigationPage />} />
             <Route path="deliveries" element={<DeliveryPage />} />
             <Route path="deliveries/:id" element={<DeliveryPage />} />
+            <Route path="mock-bank" element={<ConsoleMockBankPage />} />
+            <Route path="mock-bank/:id" element={<ConsoleMockBankPage />} />
             <Route path="users" element={<ConsoleUsersPage />} />
             <Route path="users/:id" element={<ConsoleUsersPage />} />
           </Route>
@@ -922,6 +939,12 @@ export function App() {
           <Route path="overview" element={<Overview />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="add-demo-funds" element={<FundingPage />} />
+          <Route path="deposit" element={<MockDepositPage />} />
+          <Route path="withdraw" element={<MockWithdrawalPage />} />
+          <Route
+            path="mock-bank/operations/:id"
+            element={<MockBankOperationDetailPage />}
+          />
           <Route path="commands" element={<CommandsPage />} />
           <Route path="send" element={<SendPage />} />
           <Route path="transactions" element={<HistoryPage />} />

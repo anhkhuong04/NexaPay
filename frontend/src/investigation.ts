@@ -2,7 +2,13 @@ import { request } from "./api";
 import type { Page } from "./delivery";
 export interface InvestigationTransaction {
   operationId: string;
-  operationType: "FUNDING" | "TRANSFER" | "PAYMENT" | "REFUND";
+  operationType:
+    | "FUNDING"
+    | "TRANSFER"
+    | "PAYMENT"
+    | "REFUND"
+    | "MOCK_DEPOSIT"
+    | "MOCK_WITHDRAWAL";
   commandId: string;
   actorId: string;
   status: string;

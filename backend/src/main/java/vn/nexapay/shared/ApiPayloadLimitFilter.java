@@ -25,12 +25,13 @@ public class ApiPayloadLimitFilter extends OncePerRequestFilter {
       chain.doFilter(request, response);
       return;
     }
-    if (request.getContentLengthLong() > MAX_BYTES) {
+    int limit = request.getRequestURI().equals("/api/v1/mock-bank/callbacks") ? 8192 : MAX_BYTES;
+    if (request.getContentLengthLong() > limit) {
       reject(request, response);
       return;
     }
-    byte[] bytes = request.getInputStream().readNBytes(MAX_BYTES + 1);
-    if (bytes.length > MAX_BYTES) {
+    byte[] bytes = request.getInputStream().readNBytes(limit + 1);
+    if (bytes.length > limit) {
       reject(request, response);
       return;
     }

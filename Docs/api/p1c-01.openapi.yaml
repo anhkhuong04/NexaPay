@@ -1,0 +1,354 @@
+openapi: 3.1.0
+info:
+  title: NexaPay P1c Mock Banking API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /mock-bank/capabilities:
+    get:
+      summary: Read mock bank limits, simulated bank profiles and trigger visibility
+      security:
+        - session: []
+      responses:
+        '200':
+          description: Mock bank capabilities
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MockBankCapabilities'
+        '401':
+          description: Unauthenticated
+  /mock-bank/deposits:
+    post:
+      summary: Submit asynchronous mock deposit request (simulated VND)
+      description: Accepts deposit as PENDING (202) without crediting PERSONAL yet, or records immutable terminal business refusal (422). Replays original acceptance payload for identical Idempotency-Key + intent; mismatched intent returns 409.
+      security:
+        - session: []
+      parameters:
+        - in: header
+          name: X-CSRF-TOKEN
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MockBankSubmitInput'
+      responses:
+        '202':
+          description: Accepted as PENDING (or exact acceptance replay)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MockBankAcceptance'
+        '400':
+          description: Validation error or disallowed simulationScenario
+        '401':
+          description: Unauthenticated
+        '403':
+          description: CSRF invalid
+        '409':
+          description: IDEMPOTENCY_CONFLICT
+        '422':
+          description: Terminal business refusal (WALLET_LOCKED, BALANCE_LIMIT_EXCEEDED)
+  /mock-bank/withdrawals:
+    post:
+      summary: Submit asynchronous mock withdrawal request with atomic WITHDRAWAL_HOLD
+      description: Reserves amount atomically from PERSONAL into dedicated WITHDRAWAL_HOLD (202 PENDING), or records immutable refusal (422 INSUFFICIENT_FUNDS / WALLET_LOCKED) with no hold account.
+      security:
+        - session: []
+      parameters:
+        - in: header
+          name: X-CSRF-TOKEN
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MockBankSubmitInput'
+      responses:
+        '202':
+          description: Accepted with active hold (or exact acceptance replay)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MockBankAcceptance'
+        '400':
+          description: Validation error or disallowed simulationScenario
+        '401':
+          description: Unauthenticated
+        '403':
+          description: CSRF invalid
+        '409':
+          description: IDEMPOTENCY_CONFLICT
+        '422':
+          description: Terminal refusal (INSUFFICIENT_FUNDS, WALLET_LOCKED)
+  /mock-bank/operations:
+    get:
+      summary: List actor's mock bank operations (keyset paginated)
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: type
+          schema: { type: string, enum: ['', MOCK_DEPOSIT, MOCK_WITHDRAWAL] }
+        - in: query
+          name: status
+          schema: { type: string, enum: ['', PENDING, NEEDS_REVIEW, SUCCEEDED, FAILED] }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - in: query
+          name: cursor
+          schema: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: Authoritative mock bank operations page
+  /mock-bank/operations/{id}:
+    get:
+      summary: Read live state of owned mock bank operation (unrelated resource returns 404)
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Live mock bank operation state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MockBankOperationView'
+        '401':
+          description: Unauthenticated
+        '404':
+          description: MOCK_OPERATION_NOT_FOUND
+  /mock-bank/callbacks:
+    post:
+      summary: Receive HMAC-SHA256 signed mock bank provider callback (exempt from session/CSRF)
+      description: >
+        The provider sends an increasing sequence per operation. A PENDING callback records provider
+        progress. Older observations and duplicate progress are acknowledged without changing the operation.
+        A terminal operation keeps its original state and postings.
+      parameters:
+        - in: header
+          name: X-MockBank-Event-Id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: header
+          name: X-MockBank-Timestamp
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-MockBank-Signature
+          required: true
+          schema: { type: string, description: 'v1=<64 lowercase hex HMAC-SHA256 of timestamp + "." + rawBody>' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MockBankCallbackPayload'
+      responses:
+        '200':
+          description: Applied, observed, ignored as stale, or acknowledged as a duplicate
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted, applied, duplicate, status]
+                properties:
+                  accepted: { type: boolean }
+                  applied: { type: boolean, description: Whether this callback finalized the operation }
+                  duplicate: { type: boolean, description: Whether the same event ID and body were already received }
+                  status: { enum: [PENDING, NEEDS_REVIEW, SUCCEEDED, FAILED, null] }
+        '400':
+          description: Malformed headers or JSON payload
+        '401':
+          description: INVALID_CALLBACK_SIGNATURE or expired timestamp
+        '409':
+          description: CALLBACK_CONFLICT for a reused event ID with a different body, or CALLBACK_CONTRADICTION for conflicting observations at the same sequence or contradictory final results
+        '413':
+          description: Payload > 8192 bytes
+        '422':
+          description: UNKNOWN_OPERATION or CALLBACK_PAYLOAD_MISMATCH
+        '429':
+          description: MOCK_CALLBACK_RATE_LIMITED
+  /console/mock-bank/operations:
+    get:
+      summary: Console bounded listing of mock bank operations (current active ADMIN only)
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: type
+          schema: { type: string, enum: ['', MOCK_DEPOSIT, MOCK_WITHDRAWAL] }
+        - in: query
+          name: status
+          schema: { type: string, enum: ['', PENDING, NEEDS_REVIEW, SUCCEEDED, FAILED] }
+        - in: query
+          name: walletId
+          schema: { type: string, format: uuid }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - in: query
+          name: cursor
+          schema: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: Audited bounded page
+        '401':
+          description: Unauthenticated
+        '403':
+          description: ADMIN_REQUIRED
+  /console/mock-bank/operations/{id}:
+    get:
+      summary: Console detailed inspection of mock bank operation, hold account, outbox and callbacks
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Audited operation detail
+  /console/mock-bank/operations/{id}/reconcile:
+    post:
+      summary: Audited provider reconcile for pending/needs-review mock bank operation (no arbitrary force outcome)
+      security:
+        - session: []
+      parameters:
+        - in: header
+          name: X-CSRF-TOKEN
+          required: true
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '200':
+          description: Updated inspection view after provider query (may stay NEEDS_REVIEW if provider unresolved)
+        '400':
+          description: Validation error
+        '401':
+          description: Unauthenticated
+        '403':
+          description: ADMIN_REQUIRED or CSRF invalid
+        '404':
+          description: MOCK_OPERATION_NOT_FOUND
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: JSESSIONID }
+  schemas:
+    MockBankCapabilities:
+      type: object
+      required: [minAmount, maxAmount, customerBalanceCap, pendingTimeoutSeconds, simulationTriggersEnabled, banks]
+      properties:
+        minAmount: { type: string, const: '1' }
+        maxAmount: { type: string, const: '100000000' }
+        customerBalanceCap: { type: string, const: '1000000000000' }
+        pendingTimeoutSeconds: { type: integer }
+        simulationTriggersEnabled: { type: boolean }
+        banks:
+          type: array
+          items:
+            type: object
+            required: [code, name]
+            properties:
+              code: { type: string }
+              name: { type: string }
+    MockBankSubmitInput:
+      type: object
+      additionalProperties: false
+      required: [bankCode, accountLabel, amount, currency]
+      properties:
+        bankCode: { type: string, enum: [DEMO_BANK_A, DEMO_BANK_B, DEMO_BANK_C] }
+        accountLabel: { type: string, minLength: 1, maxLength: 60 }
+        amount: { type: string, pattern: '^[1-9][0-9]{0,8}$' }
+        currency: { type: string, enum: [VND] }
+        simulationScenario: { type: string, enum: [SUCCEED, FAIL_AFTER_ACCEPT, TIMEOUT, DUPLICATE_CALLBACK] }
+    MockBankAcceptance:
+      type: object
+      required: [operationId, operationType, commandKey, status, originalHttpStatus, acceptedAt, amount, currency, bankCode, bankName, accountLabel]
+      properties:
+        operationId: { type: string, format: uuid }
+        operationType: { type: string, enum: [MOCK_DEPOSIT, MOCK_WITHDRAWAL] }
+        commandKey: { type: string, format: uuid }
+        status: { type: string, enum: [PENDING, FAILED] }
+        originalHttpStatus: { type: integer, enum: [202, 422] }
+        acceptedAt: { type: string, format: date-time }
+        amount: { type: string }
+        currency: { type: string, enum: [VND] }
+        bankCode: { type: string }
+        bankName: { type: string }
+        accountLabel: { type: string }
+        holdAccountId: { type: [string, 'null'], format: uuid }
+        errorCode: { type: [string, 'null'] }
+        errorMessage: { type: [string, 'null'] }
+    MockBankOperationView:
+      type: object
+      required: [operationId, operationType, commandKey, status, acceptedAt, updatedAt, amount, currency, bankCode, bankName, accountLabel, walletId, reviewRequired]
+      properties:
+        operationId: { type: string, format: uuid }
+        operationType: { type: string, enum: [MOCK_DEPOSIT, MOCK_WITHDRAWAL] }
+        commandKey: { type: string, format: uuid }
+        status: { type: string, enum: [PENDING, NEEDS_REVIEW, SUCCEEDED, FAILED] }
+        acceptedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        decidedAt: { type: [string, 'null'], format: date-time }
+        amount: { type: string }
+        currency: { type: string }
+        bankCode: { type: string }
+        bankName: { type: string }
+        accountLabel: { type: string }
+        providerRef: { type: [string, 'null'] }
+        failureCode: { type: [string, 'null'] }
+        failureMessage: { type: [string, 'null'] }
+        holdAccountId: { type: [string, 'null'], format: uuid }
+        walletId: { type: string, format: uuid }
+        ledgerTransactionId: { type: [string, 'null'], format: uuid }
+        reviewRequired: { type: boolean }
+        outboxStatus: { type: string }
+    MockBankCallbackPayload:
+      type: object
+      additionalProperties: false
+      required: [eventId, operationId, operationType, status, sequence, amount, currency, providerRef]
+      properties:
+        eventId: { type: string, format: uuid }
+        operationId: { type: string, format: uuid }
+        operationType: { type: string, enum: [MOCK_DEPOSIT, MOCK_WITHDRAWAL] }
+        status: { type: string, enum: [PENDING, SUCCEEDED, FAILED] }
+        sequence: { type: integer, format: int64, minimum: 1, maximum: 9223372036854775807 }
+        amount: { type: string, pattern: '^[1-9][0-9]{0,8}$' }
+        currency: { type: string, enum: [VND] }
+        providerRef: { type: string, minLength: 1, maxLength: 80 }
+        failureCode: { type: [string, 'null'], maxLength: 48 }
+        failureMessage: { type: [string, 'null'], maxLength: 240 }

@@ -98,6 +98,20 @@ export function WalletPanel({
       <div className="balance-amount" data-testid="wallet-balance">
         {formatMoney(wallet.availableBalance)}
       </div>
+      <div className="balance-breakdown">
+        <div className="balance-breakdown-item">
+          <span>Đang tạm giữ rút tiền</span>
+          <strong data-testid="wallet-held">
+            {formatMoney(wallet.heldBalance)}
+          </strong>
+        </div>
+        <div className="balance-breakdown-item">
+          <span>Tổng số dư</span>
+          <strong data-testid="wallet-total">
+            {formatMoney(wallet.totalBalance)}
+          </strong>
+        </div>
+      </div>
       <div className="balance-bottom">
         <span>
           VND <span aria-hidden>·</span> TIỀN MÔ PHỎNG

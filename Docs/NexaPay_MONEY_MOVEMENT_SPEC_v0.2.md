@@ -2,8 +2,8 @@
 
 **Status:** ACCEPTED design baseline; chưa phải implementation/test report  
 **Date:** 2026-11-01  
-**Updated:** 2026-11-02 — P1a-02/03 implementation references<br>
-**Decision source:** [ADR-001](adr/ADR-001-project-baseline.md)  
+**Updated:** 2026-11-29 — thứ tự callback và thời hạn đối soát P1c<br>
+**Decision source:** [ADR-001](adr/ADR-001-project-baseline.md), [ADR-003](adr/ADR-003-p1c-mock-banking.md)<br>
 **Related:** [PRD](NexaPay_PRD_v0.1.md), [Architecture](NexaPay_SYSTEM_ARCHITECTURE_v0.1.md)
 
 ## 1. Account và tiền
@@ -111,6 +111,8 @@ Mọi money use-case theo thứ tự: claim idempotency/unique provider event �
 
 Provider chạy ngoài money transaction, dùng operation ID cố định làm provider idempotency key. Ghi operation + dispatch outbox trước gọi provider; worker có thể crash/retry an toàn. Incoming callbacks có chữ ký, provider event ID, operation ID, sequence và amount/currency khớp record; dedup inbox trong cùng transaction với transition/posting.
 
+Provider gửi `sequence` dương, tăng theo từng operation. Dưới khóa operation, chỉ quan sát hợp lệ được dùng để so thứ tự. Callback `PENDING` chỉ ghi nhận tiến độ. Sequence cũ hoặc quan sát lặp cùng sequence và trạng thái không đổi số dư hay trạng thái lệnh. Hai trạng thái khác nhau tại cùng sequence và hai kết quả terminal mâu thuẫn được ghi nhận để điều tra.
+
 ### 6.1 Deposit
 
 Create PENDING operation không post tiền. SUCCESS callback hợp lệ post MOCK_CLEARING `-x`, PERSONAL `+x`; mark SUCCEEDED. FAILED không post tiền. Account phải ACTIVE khi tạo; callback hoàn tất operation đã chấp nhận vẫn được ghi có khi wallet bị khóa sau đó. Nếu credit vượt max balance, lưu callback/operation ở NEEDS_REVIEW, không ack như đã hạch toán; operator tra cứu, không tự cắt amount/tự sửa ledger.
@@ -145,7 +147,7 @@ Race lock-versus-command được quyết định bởi account row lock: comman
 
 P0 CLI chỉ đọc, trả exit code khác 0 nếu mismatch; dùng một REPEATABLE READ read-only snapshot để không so ledger/balance từ hai thời điểm khác nhau. Kiểm tra per-account projection = SUM(entries), per-transaction sum=0/currency/entry count, unique posted operation, successful operation ↔ một ledger transaction, FAILED operation không có ledger, giới hạn account và funding quota/issuance. Aggregate đối soát dùng phép cộng chính xác không overflow.
 
-P1c bổ sung linkage HOLD/SETTLE/RELEASE, heldBalance, terminal hold=0 và pending lâu. Không tự repair tiền; mismatch tạo report có IDs, investigation và regression test trước mọi bút toán bù được cho phép.
+P1c bổ sung linkage HOLD/SETTLE/RELEASE, heldBalance, terminal hold=0 và finding `mock_bank_overdue_pending` cho lệnh còn `PENDING` khi đã đạt timeout lưu lúc tiếp nhận. Worker và CLI dùng cùng ngưỡng, mặc định 15 phút. CLI trả operation ID và mã thoát khác 0 khi phát hiện sai lệch. Điều tra và regression test trước mọi bút toán bù được cho phép.
 
 | Gate | Kịch bản bắt buộc |
 |---|---|
@@ -159,7 +161,7 @@ P1c bổ sung linkage HOLD/SETTLE/RELEASE, heldBalance, terminal hold=0 và pend
 | MM-08 | Reconciliation phát hiện fixture lệch và không báo lệch giả khi giao dịch khác đang commit |
 | MM-09 | Pay/expire/cancel race, failed attempt rồi pay thành công, concurrent partial refunds |
 | MM-10 | Withdrawal 80000 từ tổng 100000 làm available=20000/held=80000; P2P 50000 bị từ chối; fail release hoặc success settle đúng một lần |
-| MM-11 | Timeout giữ hold; callback duplicate/out-of-order/contradictory, khóa ví sau accept, deposit overflow → review |
+| MM-11 | Timeout giữ hold và CLI phát hiện lệnh PENDING quá hạn, callback duplicate/out-of-order/contradictory, khóa ví sau accept, deposit overflow → review |
 
 ## 9. Handoff
 

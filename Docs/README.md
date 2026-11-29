@@ -2,9 +2,9 @@
 
 **Date:** 2026-11-01
 
-**Updated:** 2026-11-27
+**Updated:** 2026-11-29
 
-**Status:** Accepted design baseline; P0 Wallet MVP DoD closed và P1a-01..03 DoD/MM-09 closed. P1b Operations & Delivery VERIFIED local + [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) (157 backend, 72 frontend unit, 60 E2E, runtime smoke, reconcile 0 findings); P1b DoD closed (public host/P1c chưa triển khai).
+**Status:** P0, P1a và P1b đã nghiệm thu. P1c Mock Banking đạt nghiệm thu kỹ thuật local trên V12. GitHub Actions cho V12 chưa chạy.
 
 ## Đọc theo thứ tự
 
@@ -14,6 +14,7 @@
 | [PRD](NexaPay_PRD_v0.1.md) | Nguồn yêu cầu sản phẩm FR/BR/US và release gates |
 | [ADR-001](adr/ADR-001-project-baseline.md) | Quyết định đã chốt, lý do, trade-offs và default config |
 | [ADR-002 P1b](adr/ADR-002-p1b-delivery-operations.md) | Chi tiết event/retry, ADMIN/lock, receiver và CSV được chốt cho implementation P1b |
+| [ADR-003 P1c](adr/ADR-003-p1c-mock-banking.md) | Thông số Mock Banking P1c: MOCK_CLEARING, WITHDRAWAL_HOLD, callback HMAC, timeout 15m và đối soát |
 | [Money Movement & Recovery](NexaPay_MONEY_MOVEMENT_SPEC_v0.2.md) | Account/ledger, atomicity, idempotency/recovery, lock policy, hold/callback và tests |
 | [System Architecture](NexaPay_SYSTEM_ARCHITECTURE_v0.1.md) | Modules, conceptual ERD, deployment, security, API/frontend boundaries |
 | [UI/UX](NexaPay_UIUX_DESIGN_SPEC_v0.1.md) | Routes, screens, interaction/recovery, responsive/accessibility và UI gates |
@@ -33,7 +34,7 @@ Tên ba file vẫn có `_v0.1` để giữ link/open tabs; nội dung hiện t�
 1. P0-01 đã có frontend/backend/Compose, pinned tooling, DDL/Flyway/OpenAPI và tests identity/wallet. Xem [README chạy ứng dụng](../README.md).
 2. P0-02 đã có funding/ledger/quota/commands/recovery và CLI đối soát funding; xem plan/evidence bên dưới.
 3. P0-03 đã verified P2P/history, MM-01–08 và UI/recovery; evidence ở plan bên dưới.
-4. P0-04 đã verified recent activity, trạng thái quick actions trên Overview và đủ 10 điều P0 DoD; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/41402042152). P1a-01 merchant đã verified; P1a-02 payment/checkout đã verified → P1a-03 refund đã verified, P1a gate closed. Toàn bộ P1b-01..06 đã verified local + [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) và đóng P1b DoD; bước tiếp theo theo lộ trình là P1c Mock Banking (khi được giao task) hoặc public demo nếu có host/ngân sách. Host/public demo chỉ chọn khi biết ngân sách; không cam kết chi phí hoặc ngày release.
+4. P1c mở rộng Mock Banking với kiểm tra callback theo `sequence` và đối soát lệnh `PENDING` quá hạn. Bằng chứng local và CI của từng mốc nằm trong kế hoạch bên dưới. Demo công khai phụ thuộc hosting và ngân sách.
 
 Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sách hosting. Các thông tin này không cản P0 local. Không có benchmark/test/deployment claim trong baseline khi chưa có evidence thực tế.
 
@@ -55,6 +56,7 @@ Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sá
 | P1b-04 Console Investigation & Audit | [Slice plan](<../Implementation Plan/P1b-04-console-investigation.md>) | VERIFIED — final 157 backend / 72 unit / 60 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
 | P1b-05 Owned CSV Export | [Slice plan](<../Implementation Plan/P1b-05-owned-csv-export.md>) | VERIFIED — final 157 backend / 72 unit / 60 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
 | P1b-06 Release Readiness | [Slice plan](<../Implementation Plan/P1b-06-release-readiness.md>) | VERIFIED — 157 backend / 72 unit / 60 E2E, restart PASS, P1b DoD closed; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
+| P1c-01 Mock Banking | [Kế hoạch và bằng chứng](<../Implementation Plan/P1c-01-mock-banking.md>) | V12 đạt local với 166 backend, 62 E2E, smoke test và đối soát 0 findings |
 
 ## Artifacts implementation
 
@@ -88,3 +90,4 @@ Ví dụ gọi rõ skill trong task: `Dùng $nexapay-money-change để review i
 - [P1b-05 owned CSV API](api/p1b-05.openapi.yaml) và [export wireframes](ui/P1b-05-export-wireframes.md).
 
 - [P1b operations runbook](operations/P1b-operations-runbook.md).
+- [P1c-01 Mock Banking API](api/p1c-01.openapi.yaml) và [Mock Banking wireframes](ui/P1c-01-mock-bank-wireframes.md).

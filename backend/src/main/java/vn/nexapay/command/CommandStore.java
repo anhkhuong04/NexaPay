@@ -81,6 +81,24 @@ public class CommandStore {
 
   @Transactional(readOnly = true)
   public Terminal lookup(UUID actor, String type, UUID key) {
+    if (Set.of("MOCK_DEPOSIT", "MOCK_WITHDRAWAL").contains(type)) {
+      var mockRows =
+          db.query(
+              """
+              SELECT command_key,operation_type AS op_type,id,status AS live_status,acceptance_status AS http_status,created_at,bank_code,amount,currency,hold_account_id,failure_code,failure_message
+              FROM mock_bank_operations WHERE actor_id=? AND operation_type=? AND command_key=?
+              """,
+              (r, n) -> mapMockTerminal(r),
+              actor,
+              type,
+              key);
+      if (mockRows.isEmpty())
+        throw new ApiFailure(
+            404,
+            "COMMAND_NOT_OBSERVED",
+            "Chưa quan sát được kết quả đã lưu. Đây chưa phải kết luận thất bại.");
+      return mockRows.getFirst();
+    }
     var results =
         db.query(
             "SELECT payload::text FROM money_commands WHERE actor_id=? AND operation_type=? AND command_key=?",
@@ -116,12 +134,24 @@ public class CommandStore {
       }
     var rows =
         db.query(
-            "SELECT id,created_at,payload::text FROM money_commands WHERE actor_id=? AND (created_at,id)<(?,?) ORDER BY created_at DESC,id DESC LIMIT ?",
+            """
+            WITH all_commands AS (
+              SELECT id,created_at,payload::text AS payload,NULL::uuid AS command_key,NULL::varchar AS op_type,NULL::varchar AS live_status,0 AS http_status,NULL::varchar AS bank_code,0::bigint AS amount,NULL::varchar AS currency,NULL::uuid AS hold_account_id,NULL::varchar AS failure_code,NULL::varchar AS failure_message
+              FROM money_commands WHERE actor_id=?
+              UNION ALL
+              SELECT id,created_at,NULL::text,command_key,operation_type,status,acceptance_status,bank_code,amount,currency,hold_account_id,failure_code,failure_message
+              FROM mock_bank_operations WHERE actor_id=?
+            )
+            SELECT * FROM all_commands WHERE (created_at,id)<(?,?) ORDER BY created_at DESC,id DESC LIMIT ?
+            """,
             (r, n) ->
                 new Row(
                     r.getObject("id", UUID.class),
                     r.getTimestamp("created_at").toInstant(),
-                    decode(r.getString("payload"))),
+                    r.getString("payload") != null
+                        ? decode(r.getString("payload"))
+                        : mapMockTerminal(r)),
+            actor,
             actor,
             java.sql.Timestamp.from(at),
             id,
@@ -137,6 +167,38 @@ public class CommandStore {
               .encodeToString((last.at() + "|" + last.id()).getBytes(StandardCharsets.UTF_8));
     }
     return new Page(page.stream().map(Row::value).toList(), next);
+  }
+
+  private Terminal mapMockTerminal(java.sql.ResultSet r) throws java.sql.SQLException {
+    String opType = r.getString("op_type");
+    String status = r.getString("live_status");
+    int httpStatus = r.getInt("http_status");
+    UUID opId = r.getObject("id", UUID.class);
+    UUID holdId = r.getObject("hold_account_id", UUID.class);
+    var res = new LinkedHashMap<String, Object>();
+    res.put("operationId", opId);
+    res.put("bankCode", r.getString("bank_code"));
+    res.put("amount", Long.toString(r.getLong("amount")));
+    res.put("currency", r.getString("currency"));
+    if (holdId != null) res.put("holdAccountId", holdId);
+    String errCode = r.getString("failure_code");
+    Map<String, String> err =
+        errCode == null
+            ? null
+            : Map.of(
+                "code",
+                errCode,
+                "message",
+                Objects.requireNonNullElse(r.getString("failure_message"), errCode));
+    return new Terminal(
+        r.getObject("command_key", UUID.class),
+        opType,
+        opId,
+        status,
+        httpStatus,
+        r.getTimestamp("created_at").toInstant(),
+        res,
+        err);
   }
 
   private record Row(UUID id, Instant at, Terminal value) {}

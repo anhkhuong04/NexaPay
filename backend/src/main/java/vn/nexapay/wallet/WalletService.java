@@ -85,8 +85,11 @@ public class WalletService {
 
   private Wallet snapshot(WalletEntity wallet) {
     LedgerAccounts.Snapshot a = accounts.snapshot(wallet.account());
-    String balance = Long.toString(a.balance());
-    return new Wallet(wallet.id(), "VND", a.status(), balance, "0", balance);
+    long held = wallet.user() != null ? accounts.heldBalance(wallet.account()) : 0L;
+    String available = Long.toString(a.balance());
+    String heldText = Long.toString(held);
+    String total = Long.toString(Math.addExact(a.balance(), held));
+    return new Wallet(wallet.id(), "VND", a.status(), available, heldText, total);
   }
 
   /** Merchant caller authorizes membership or immutable request before resolving this reference. */
@@ -99,7 +102,9 @@ public class WalletService {
     return new Reference(wallet.id(), wallet.account());
   }
 
-  @Transactional(readOnly = true)
+  @Transactional(
+      readOnly = true,
+      isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
   public Wallet own(UUID user) {
     WalletEntity wallet =
         repository

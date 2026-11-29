@@ -57,3 +57,9 @@ nexapay:
     target: ${NEXAPAY_WEBHOOK_TARGET:}
     allowed-targets: ${NEXAPAY_WEBHOOK_ALLOWED_TARGETS:}
     secret: ${NEXAPAY_WEBHOOK_SECRET:}
+  mockbank:
+    callback-secret: ${NEXAPAY_MOCKBANK_CALLBACK_SECRET:}
+    simulation-triggers-enabled: ${NEXAPAY_MOCKBANK_SIMULATION_TRIGGERS_ENABLED:false}
+    pending-timeout-seconds: ${NEXAPAY_MOCKBANK_PENDING_TIMEOUT_SECONDS:900}
+    worker-enabled: ${NEXAPAY_MOCKBANK_WORKER_ENABLED:true}
+    callback-requests-per-minute: ${NEXAPAY_MOCKBANK_CALLBACK_REQUESTS_PER_MINUTE:300}

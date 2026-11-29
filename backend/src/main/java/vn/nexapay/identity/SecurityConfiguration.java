@@ -57,7 +57,10 @@ public class SecurityConfiguration {
                     .ignoringRequestMatchers(
                         request ->
                             request.getMethod().equals("POST")
-                                && request.getRequestURI().equals("/api/v1/demo-webhooks/events")))
+                                && (request.getRequestURI().equals("/api/v1/demo-webhooks/events")
+                                    || request
+                                        .getRequestURI()
+                                        .equals("/api/v1/mock-bank/callbacks"))))
         .authorizeHttpRequests(
             a ->
                 a.requestMatchers(
@@ -69,7 +72,9 @@ public class SecurityConfiguration {
                     .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/checkout/*")
                     .permitAll()
                     .requestMatchers(
-                        org.springframework.http.HttpMethod.POST, "/api/v1/demo-webhooks/events")
+                        org.springframework.http.HttpMethod.POST,
+                        "/api/v1/demo-webhooks/events",
+                        "/api/v1/mock-bank/callbacks")
                     .permitAll()
                     .requestMatchers("/api/v1/console/**")
                     .access(

@@ -643,7 +643,8 @@ export function HistoryPage() {
                 <div>
                   <h2>{transactionLabel(t)}</h2>
                   <p>
-                    {t.direction === "INCOMING"
+                    {t.direction === "INCOMING" ||
+                    t.operationType === "MOCK_DEPOSIT"
                       ? t.senderName
                       : t.recipientName}
                   </p>
@@ -728,11 +729,15 @@ export function TransactionPage() {
               <dd>
                 {t.sourceWalletId
                   ? `${t.senderName} · ${t.sourceWalletId}`
-                  : "Nguồn cấp tiền mô phỏng"}
+                  : t.operationType === "MOCK_DEPOSIT"
+                    ? t.senderName
+                    : "Nguồn cấp tiền mô phỏng"}
               </dd>
               <dt>Người nhận / ví nhận</dt>
               <dd>
-                {t.recipientName} · {t.destinationWalletId}
+                {t.destinationWalletId
+                  ? `${t.recipientName} · ${t.destinationWalletId}`
+                  : t.recipientName}
               </dd>
               <dt>Lời nhắn</dt>
               <dd>{t.note || "—"}</dd>

@@ -6,3 +6,6 @@ server:
 nexapay:
   funding:
     enabled: ${NEXAPAY_FUNDING_ENABLED:true}
+  mockbank:
+    callback-secret: ${NEXAPAY_MOCKBANK_CALLBACK_SECRET:local-mockbank-callback-secret-change-in-prod-32c}
+    simulation-triggers-enabled: ${NEXAPAY_MOCKBANK_SIMULATION_TRIGGERS_ENABLED:true}

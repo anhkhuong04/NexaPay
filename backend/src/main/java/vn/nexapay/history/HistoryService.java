@@ -34,6 +34,16 @@ public class HistoryService {
    UNION ALL
    SELECT f.id,'REFUND',f.payer_id,'INCOMING',f.status,f.amount,f.currency,f.source_wallet_id,f.destination_wallet_id,f.merchant_name,f.payer_name,f.note,f.ledger_transaction_id,f.error_code,f.created_at,f.payment_id
     FROM refunds f WHERE f.status='SUCCEEDED'
+   UNION ALL
+   SELECT o.id,o.operation_type,o.actor_id,
+    CASE WHEN o.operation_type='MOCK_DEPOSIT' THEN 'FUNDING' ELSE 'OUTGOING' END,
+    o.status,o.amount,o.currency,
+    CASE WHEN o.operation_type='MOCK_WITHDRAWAL' THEN o.wallet_id ELSE NULL::uuid END,
+    CASE WHEN o.operation_type='MOCK_DEPOSIT' THEN o.wallet_id ELSE NULL::uuid END,
+    CASE WHEN o.operation_type='MOCK_DEPOSIT' THEN o.bank_code || ' · ' || o.account_label ELSE p.display_name END,
+    CASE WHEN o.operation_type='MOCK_DEPOSIT' THEN p.display_name ELSE o.bank_code || ' · ' || o.account_label END,
+    o.account_label,o.ledger_transaction_id,o.failure_code,o.created_at,NULL::uuid
+    FROM mock_bank_operations o JOIN profiles p ON p.user_id=o.actor_id WHERE o.status IN ('SUCCEEDED','FAILED')
   ) SELECT * FROM owned WHERE viewer_id=?
   """;
 
@@ -79,7 +89,8 @@ public class HistoryService {
 
   @Transactional(readOnly = true)
   public Transaction detail(UUID actor, String type, UUID id) {
-    if (!Set.of("TRANSFER", "DEMO_FUNDING", "PAYMENT", "REFUND").contains(type)) throw missing();
+    if (!Set.of("TRANSFER", "DEMO_FUNDING", "PAYMENT", "REFUND", "MOCK_DEPOSIT", "MOCK_WITHDRAWAL")
+        .contains(type)) throw missing();
     var rows = db.query(OWNED + " AND operation_type=? AND id=?", this::row, actor, type, id);
     if (rows.isEmpty()) throw missing();
     return rows.getFirst();

@@ -14,7 +14,7 @@ P0 Wallet MVP đã nghiệm thu local và
 [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/41402042152):
 50 backend, 26 frontend unit, 22 desktop/mobile E2E; reconciliation 0 findings.
 
-P1a và P1b đã triển khai và đóng DoD. Bản P1b hiện tại verified local + [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928): **157 backend/72 unit/60 E2E**, runtime smoke và đối soát 0 findings; xem [P1b release evidence](<Implementation Plan/P1b-06-release-readiness.md>). Counts/CI URLs của P0/P1a bên dưới là lịch sử từng increment.
+P1a, P1b và P1c Mock Banking đã triển khai. P1c có đối chiếu sequence callback và báo lệnh `PENDING` quá hạn trong CLI từ migration V12. Xem [kế hoạch và bằng chứng P1c](<Implementation Plan/P1c-01-mock-banking.md>) và [nghiệm thu P1b](<Implementation Plan/P1b-06-release-readiness.md>). Số test và liên kết CI trong từng mục ghi lại kết quả tại thời điểm nghiệm thu mốc đó.
 
 ## Chạy local
 
@@ -142,7 +142,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Reconciliation failed; investigate reported ID
 ```
 
 Linux: `docker compose --env-file .env -f infra/compose.yaml exec -T db psql -U nexapay_app -d nexapay < infra/reconcile.sql`.
-Hiện kiểm tra journal/projection/funding/transfer/payment/refund/command/quota/issuance và merchant/request/attempt linkage.
+CLI kiểm tra journal, projection, command, quota, issuance, liên kết merchant và nghiệp vụ Mock Banking. Finding `mock_bank_overdue_pending` kèm operation ID cho thấy lệnh vẫn `PENDING` tại hoặc sau timeout đã lưu lúc tiếp nhận. Sau khi worker đưa lệnh sang `NEEDS_REVIEW`, khoản giữ vẫn còn và finding quá hạn được xóa khỏi lần đối soát sau.
 Không xoá volume hay sửa balance để làm report xanh.
 
 ## Tài liệu
@@ -266,7 +266,7 @@ P1b notification/webhook/Console/CSV chưa thuộc increment này.
 
 ## P1b — Operations & Delivery
 
-Toàn phase đã triển khai và nghiệm thu sáu slice trong [P1b roadmap](<Implementation Plan/P1b-00-operations-delivery-roadmap.md>): outbox/notification, Console access/lock ví, signed webhook/recovery, investigation/audit, owned CSV và release readiness. **VERIFIED (local + [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928)): 157 backend / 72 frontend unit / 60 desktop-mobile E2E**, packaged restart PASS, đối soát 0 findings; DoD P1b đã đóng. Public host chưa triển khai. [Release matrix](<Implementation Plan/P1b-06-release-readiness.md>) ghi commands/artifacts/MM-01–09 và giới hạn. P1c mock bank chưa triển khai.
+P1b đã nghiệm thu sáu slice gồm outbox/thông báo, Console và khóa ví, webhook có chữ ký, điều tra và audit, xuất CSV, cùng kiểm chứng bản phát hành. Kiểm thử local và GitHub Actions đạt **157 backend / 72 frontend unit / 60 desktop-mobile E2E**. Bản đóng gói qua kiểm tra restart và đối soát trả 0 findings. [Ma trận nghiệm thu P1b](<Implementation Plan/P1b-06-release-readiness.md>) · [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928)
 
 
 ### P1b-02 Console local

@@ -14,11 +14,15 @@ const filter = { type: "", status: "", from: "", to: "" };
 function Activity({ transaction: t }: { transaction: Transaction }) {
   const succeeded = t.status === "SUCCEEDED";
   const party =
-    t.direction === "FUNDING"
-      ? "Nguồn cấp tiền mô phỏng"
-      : t.direction === "INCOMING"
-        ? t.senderName
-        : t.recipientName;
+    t.operationType === "MOCK_DEPOSIT"
+      ? t.senderName || "Ngân hàng mô phỏng"
+      : t.operationType === "MOCK_WITHDRAWAL"
+        ? t.recipientName || "Ngân hàng mô phỏng"
+        : t.direction === "FUNDING"
+          ? "Nguồn cấp tiền mô phỏng"
+          : t.direction === "INCOMING"
+            ? t.senderName
+            : t.recipientName;
   const wallet =
     t.direction === "INCOMING"
       ? t.sourceWalletId

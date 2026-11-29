@@ -285,7 +285,7 @@ Một nền tảng thanh toán demo có trải nghiệm đơn giản, minh bạc
 
 - User khởi tạo yêu cầu hợp lệ → thấy trạng thái `PENDING` cho tới khi mock provider xác nhận.
 - Deposit success post tiền đúng một lần. Withdrawal accept đã post PERSONAL→HOLD; provider success post HOLD→CLEARING, failure post HOLD→PERSONAL đúng một lần. Với total=100000, rút pending 80000 thì available=20000/held=80000, không P2P được 50000.
-- Timeout giữ hold, không giả FAILED/release; pending >15 phút → NEEDS_REVIEW. Duplicate/old callback không lùi state; terminal mâu thuẫn audit/review, không tự post bù.
+- Đạt timeout mặc định 15 phút thì chuyển sang NEEDS_REVIEW và tiếp tục giữ hold. CLI báo operation ID nếu lệnh đã quá hạn và vẫn còn PENDING. Callback trùng hoặc cũ theo sequence giữ nguyên trạng thái và số dư. Kết quả terminal mâu thuẫn được ghi audit để điều tra.
 
 ### US-11 — Admin kiểm tra giao dịch (P1b)
 

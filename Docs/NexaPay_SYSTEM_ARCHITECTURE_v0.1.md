@@ -169,11 +169,11 @@ sequenceDiagram
 
 ## 9. Mock banking (P1c)
 
-- Provider boundary ngoài money tx; dispatch từ outbox, stable operation ID/idempotency tại provider. Callback inbox unique provider/event ID, ký, xác nhận operation/amount/currency trước transition.
+- Provider boundary ngoài money tx. Dispatch từ outbox với operation ID ổn định để provider dedup. Callback có chữ ký, inbox unique provider/event ID, kiểm tra operation/amount/currency và thứ tự sequence dưới khóa operation.
 - Deposit PENDING không post tiền; success post clearing→customer. Customer locked sau acceptance vẫn nhận completion. Vượt total balance limit → NEEDS_REVIEW, không post thiếu/nhân đôi.
 - Withdrawal acceptance post customer→hold(op); available giảm ngay, held phản ánh tiền chờ. Success hold→clearing; definitive failure hold→customer. Completion không bị wallet lock sau accept chặn.
 - Max customer balance kiểm tra available+held để reserve chỗ hoàn hold; incoming commands cũng kiểm tra total này dưới lock customer account. Hold create/settle/release đều lock personal account liên quan cùng các account còn lại theo ID, kể cả settle không có entry vào personal.
-- Pending timeout 15m → NEEDS_REVIEW, vẫn giữ hold; provider status query/reconcile cùng operation ID. Operator không force result tùy ý.
+- Pending timeout mặc định 15 phút → NEEDS_REVIEW, vẫn giữ hold. Worker và CLI dùng timeout đã lưu theo operation. Operator tra cứu và đối soát cùng operation ID theo kết quả provider.
 - P1c HTTP 202 là durable acceptance; idempotency replay acceptance gốc, GET operation trả state mới. State và ledger/inbox transition atomic.
 - Duplicate/out-of-order không lùi terminal state; terminal mâu thuẫn audit/review, không tự bù. Hold chỉ settle hoặc release đúng một lần; terminal hold balance=0.
 

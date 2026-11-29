@@ -36,6 +36,12 @@ export function OverviewActions({
         >
           Chuyển tiền
         </Button>
+        <Button disabled={!available} onClick={() => navigate("/app/deposit")}>
+          Nạp ngân hàng
+        </Button>
+        <Button disabled={!available} onClick={() => navigate("/app/withdraw")}>
+          Rút ngân hàng
+        </Button>
         <Button
           disabled={!available}
           onClick={() => navigate("/app/add-demo-funds")}

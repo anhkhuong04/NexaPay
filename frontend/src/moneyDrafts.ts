@@ -1,6 +1,6 @@
 import type { RefundInput } from "./refund";
 import type { PayInput } from "./payment";
-import type { FundingInput, Recovery } from "./funding";
+import type { CommandResult, FundingInput, Recovery } from "./funding";
 import type { TransferInput } from "./transfer";
 type MemoryIntent =
   | (Recovery & { operationType: "DEMO_FUNDING"; body: FundingInput })
@@ -23,7 +23,7 @@ export function readMemoryIntent(ref: Recovery): MemoryIntent | null {
 }
 export function clearMemoryIntent(
   actorId: string,
-  type: Recovery["operationType"],
+  type: CommandResult["operationType"],
   key: string,
 ) {
   if (

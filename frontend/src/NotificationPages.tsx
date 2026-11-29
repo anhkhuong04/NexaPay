@@ -102,6 +102,11 @@ function NotificationInbox({
     "transfer.succeeded": "Chuyển tiền thành công",
     "payment.succeeded": "Thanh toán thành công",
     "refund.succeeded": "Hoàn tiền thành công",
+    "deposit.succeeded": "Nạp tiền ngân hàng mô phỏng thành công",
+    "deposit.failed": "Nạp tiền ngân hàng mô phỏng thất bại",
+    "withdrawal.succeeded": "Rút tiền ngân hàng mô phỏng thành công",
+    "withdrawal.failed": "Rút tiền ngân hàng mô phỏng thất bại (đã hoàn hold)",
+    "mockbank.needs_review": "Giao dịch ngân hàng mô phỏng cần đối soát",
   };
   if (business && !session.merchantId)
     return <Notice error>Bạn chưa có không gian doanh nghiệp.</Notice>;

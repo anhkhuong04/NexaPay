@@ -121,8 +121,12 @@ export function directionLabel(direction: Direction) {
 export const transactionLabel = (
   transaction: Pick<Transaction, "operationType" | "direction">,
 ) =>
-  transaction.operationType === "REFUND"
-    ? "Nhận hoàn tiền"
-    : transaction.operationType === "PAYMENT"
-      ? "Thanh toán doanh nghiệp"
-      : directionLabel(transaction.direction);
+  transaction.operationType === "MOCK_DEPOSIT"
+    ? "Nạp tiền ngân hàng mô phỏng"
+    : transaction.operationType === "MOCK_WITHDRAWAL"
+      ? "Rút tiền ngân hàng mô phỏng"
+      : transaction.operationType === "REFUND"
+        ? "Nhận hoàn tiền"
+        : transaction.operationType === "PAYMENT"
+          ? "Thanh toán doanh nghiệp"
+          : directionLabel(transaction.direction);

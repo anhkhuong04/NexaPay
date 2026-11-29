@@ -158,6 +158,18 @@ try {
   const refundDetail=await(await request(`/api/v1/transactions/REFUND/${refund.resourceId}`)).json();assert.equal(refundDetail.paymentId,payment.result.paymentId);assert.equal(refundDetail.amount,'2000');
   const payerHistory=await (await request('/api/v1/transactions?type=OUTGOING')).json();assert.equal(payerHistory.items.length,1);assert.equal(payerHistory.items[0].operationType,'PAYMENT');assert.equal(payerHistory.items[0].id,payment.resourceId);
   assert.equal(sql('SELECT count(*) FROM ledger_transactions;'),journals);
+  const depKey=crypto.randomUUID();
+  const depRes=await mutate('/api/v1/mock-bank/deposits',{bankCode:'DEMO_BANK_A',accountLabel:'Runtime Smoke',amount:'50000',currency:'VND',simulationScenario:'SUCCEED'},depKey);
+  assert.equal(depRes.status,202);const depAcc=await depRes.json();
+  await waitFor(async()=>{const v=await(await request(`/api/v1/mock-bank/operations/${depAcc.operationId}`)).json();return v.status==='SUCCEEDED';},'Mock deposit did not settle');
+  const wKey=crypto.randomUUID();
+  const wRes=await mutate('/api/v1/mock-bank/withdrawals',{bankCode:'DEMO_BANK_B',accountLabel:'Runtime Hold',amount:'30000',currency:'VND',simulationScenario:'TIMEOUT'},wKey);
+  assert.equal(wRes.status,202);
+  const walletHold=await (await request('/api/v1/wallets/me')).json();
+  assert.equal(walletHold.availableBalance,'27000');assert.equal(walletHold.heldBalance,'30000');assert.equal(walletHold.totalBalance,'57000');
+  for(const path of ['/app/deposit','/app/withdraw',`/app/mock-bank/operations/${depAcc.operationId}`,'/console/mock-bank']){const r=await request(path);assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/text\/html/);}
+  assert.equal((await request('/api/v1/console/mock-bank/operations')).status,403);
+  assert.equal(sql("SELECT count(*) FROM ledger_transactions WHERE operation_type='MOCK_DEPOSIT_CREDIT';"),'1');
   await stop(); cookie = ''; await start(false,false);
   const secure = await request('/api/v1/auth/csrf'); assert.equal(secure.status, 200);
   const header = secure.headers.getSetCookie().find(entry => entry.startsWith('JSESSIONID='));

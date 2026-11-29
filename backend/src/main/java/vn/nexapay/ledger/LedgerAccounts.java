@@ -64,4 +64,20 @@ public class LedgerAccounts {
             .orElseThrow(() -> new ApiFailure(404, "WALLET_NOT_FOUND", "Không tìm thấy ví."));
     return new Snapshot(a.status(), a.balance());
   }
+
+  public long heldBalance(UUID personalAccountId) {
+    return AccountLimits.heldBalance(db, personalAccountId);
+  }
+
+  public UUID clearingAccountId() {
+    return db.queryForObject("SELECT clearing_account_id FROM demo_environment", UUID.class);
+  }
+
+  public UUID createWithdrawalHoldAccount() {
+    UUID id = UUID.randomUUID();
+    db.update(
+        "INSERT INTO ledger_accounts(id,account_type,currency,status) VALUES (?,'WITHDRAWAL_HOLD','VND','ACTIVE')",
+        id);
+    return id;
+  }
 }

@@ -67,7 +67,8 @@ public class InvestigationService {
       long deliveryBacklog,
       long deliveryFailed) {}
 
-  private static final Set<String> TYPES = Set.of("FUNDING", "TRANSFER", "PAYMENT", "REFUND");
+  private static final Set<String> TYPES =
+      Set.of("FUNDING", "TRANSFER", "PAYMENT", "REFUND", "MOCK_DEPOSIT", "MOCK_WITHDRAWAL");
   private static final String SOURCE =
       """
     WITH operations AS (
@@ -75,6 +76,11 @@ public class InvestigationService {
       UNION ALL SELECT t.id,'TRANSFER',t.command_id,t.actor_id,t.status,t.amount,t.currency,t.error_code,t.created_at,t.source_account_id,t.destination_account_id,NULL::uuid,t.ledger_transaction_id,NULL::uuid FROM transfers t
       UNION ALL SELECT a.id,'PAYMENT',a.command_id,a.actor_id,a.status,a.amount,r.currency,a.error_code,a.created_at,src.ledger_account_id,dst.ledger_account_id,p.id,p.ledger_transaction_id,r.id FROM payment_attempts a JOIN payment_requests r ON r.id=a.request_id JOIN wallets src ON src.id=a.source_wallet_id JOIN wallets dst ON dst.id=a.destination_wallet_id LEFT JOIN payments p ON p.attempt_id=a.id
       UNION ALL SELECT f.id,'REFUND',f.command_id,f.actor_id,f.status,f.amount,f.currency,f.error_code,f.created_at,f.source_account_id,f.destination_account_id,f.payment_id,f.ledger_transaction_id,NULL::uuid FROM refunds f
+      UNION ALL SELECT o.id,o.operation_type,o.command_key,o.actor_id,o.status,o.amount,o.currency,o.failure_code,o.created_at,
+        CASE WHEN o.operation_type='MOCK_DEPOSIT' THEN e.clearing_account_id ELSE o.account_id END,
+        CASE WHEN o.operation_type='MOCK_DEPOSIT' THEN o.account_id ELSE COALESCE(o.hold_account_id,e.clearing_account_id) END,
+        NULL::uuid,o.ledger_transaction_id,NULL::uuid
+      FROM mock_bank_operations o CROSS JOIN demo_environment e WHERE o.status IN ('SUCCEEDED','FAILED')
     ) SELECT * FROM operations
     """;
 

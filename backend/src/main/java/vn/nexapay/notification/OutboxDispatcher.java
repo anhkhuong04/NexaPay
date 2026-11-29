@@ -2,10 +2,9 @@ package vn.nexapay.notification;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.*;
+import org.springframework.scheduling.annotation.Scheduled;
 
 @Configuration
-@EnableScheduling
 @ConditionalOnProperty(
     name = "nexapay.delivery.worker-enabled",
     havingValue = "true",

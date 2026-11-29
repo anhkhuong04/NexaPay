@@ -17,6 +17,10 @@ public class MoneyPostingService {
 
   public record Entry(UUID accountId, long amount) {}
 
+  public long heldBalance(UUID personalAccountId) {
+    return AccountLimits.heldBalance(db, personalAccountId);
+  }
+
   @Transactional(propagation = Propagation.MANDATORY)
   public Map<UUID, Account> lock(Collection<UUID> ids) {
     // PostgreSQL UUID byte ordering; String ordering preserves it for canonical UUID text.
@@ -59,6 +63,15 @@ public class MoneyPostingService {
       if (AccountLimits.customer(account.type())
           && (next < 0 || next > vn.nexapay.ledger.AccountLimits.CUSTOMER_MAX))
         throw new IllegalArgumentException("Customer balance limit");
+      if (AccountLimits.nonNegativeHold(account.type()) && next < 0)
+        throw new IllegalArgumentException("Hold balance negative");
+      if (account.type().equals("PERSONAL")
+          && entry.amount() > 0
+          && !operationType.equals("WITHDRAWAL_RELEASE")) {
+        long total = Math.addExact(next, AccountLimits.heldBalance(db, account.id()));
+        if (total > AccountLimits.CUSTOMER_MAX)
+          throw new IllegalArgumentException("Customer total balance limit");
+      }
     }
     UUID id = UUID.randomUUID();
     db.update(

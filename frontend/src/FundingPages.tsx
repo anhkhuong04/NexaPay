@@ -31,26 +31,43 @@ export function Receipt({ result }: { result: CommandResult }) {
   return (
     <section className="card funding-receipt" aria-label="Kết quả thao tác">
       <h2>
-        {result.status === "SUCCEEDED"
-          ? result.operationType === "TRANSFER"
-            ? "Đã chuyển tiền"
-            : result.operationType === "PAYMENT"
-              ? "Đã thanh toán"
-              : result.operationType === "REFUND"
-                ? "Đã hoàn tiền"
-                : "Đã nhận tiền demo"
-          : "Thao tác bị từ chối"}
+        {result.status === "PENDING"
+          ? result.operationType === "MOCK_WITHDRAWAL"
+            ? "Đang xử lý rút tiền mô phỏng"
+            : "Đang xử lý nạp tiền mô phỏng"
+          : result.status === "NEEDS_REVIEW"
+            ? "Giao dịch ngân hàng mô phỏng cần đối soát"
+            : result.status === "SUCCEEDED"
+              ? result.operationType === "TRANSFER"
+                ? "Đã chuyển tiền"
+                : result.operationType === "PAYMENT"
+                  ? "Đã thanh toán"
+                  : result.operationType === "REFUND"
+                    ? "Đã hoàn tiền"
+                    : result.operationType === "MOCK_DEPOSIT"
+                      ? "Đã nạp tiền ngân hàng mô phỏng"
+                      : result.operationType === "MOCK_WITHDRAWAL"
+                        ? "Đã rút tiền ngân hàng mô phỏng"
+                        : "Đã nhận tiền demo"
+              : "Thao tác bị từ chối"}
       </h2>
-      <Notice error={result.status === "FAILED"}>
-        {result.status === "SUCCEEDED"
-          ? result.operationType === "TRANSFER"
-            ? `Đã chuyển ${formatMoney(result.result.amount!)} đến ${result.result.recipientName}.`
-            : result.operationType === "PAYMENT"
-              ? `Đã thanh toán ${formatMoney(result.result.amount!)} cho ${result.result.recipientName}.`
-              : result.operationType === "REFUND"
-                ? `Đã hoàn ${formatMoney(result.result.amount!)} về ${result.result.recipientName}.`
-                : `${formatMoney(result.result.amount!)} đã được ghi có vào ví của bạn.`
-          : result.error.message}
+      <Notice
+        error={result.status === "FAILED" || result.status === "NEEDS_REVIEW"}
+      >
+        {result.status === "PENDING"
+          ? "Lệnh đã tiếp nhận (202 Pending) và đang chờ callback từ ngân hàng mô phỏng."
+          : result.status === "NEEDS_REVIEW"
+            ? (result.error?.message ??
+              "Giao dịch đang cần đối soát; không tự động thay đổi sổ cái.")
+            : result.status === "SUCCEEDED"
+              ? result.operationType === "TRANSFER"
+                ? `Đã chuyển ${formatMoney(result.result.amount!)} đến ${result.result.recipientName}.`
+                : result.operationType === "PAYMENT"
+                  ? `Đã thanh toán ${formatMoney(result.result.amount!)} cho ${result.result.recipientName}.`
+                  : result.operationType === "REFUND"
+                    ? `Đã hoàn ${formatMoney(result.result.amount!)} về ${result.result.recipientName}.`
+                    : `${formatMoney(result.result.amount!)} đã được cập nhật cho ví của bạn.`
+              : (result.error?.message ?? "Thao tác đã bị từ chối.")}
       </Notice>
       <dl>
         {(result.operationType === "TRANSFER" ||
@@ -89,14 +106,25 @@ export function Receipt({ result }: { result: CommandResult }) {
           })}
         </dd>
         <dt>Trạng thái</dt>
-        <dd>{result.status === "SUCCEEDED" ? "Thành công" : "Bị từ chối"}</dd>
+        <dd>
+          {result.status === "PENDING"
+            ? "Đang chờ ngân hàng"
+            : result.status === "NEEDS_REVIEW"
+              ? "Cần đối soát"
+              : result.status === "SUCCEEDED"
+                ? "Thành công"
+                : "Bị từ chối"}
+        </dd>
       </dl>
       <p>
         <Link
           to={
-            result.operationType === "REFUND"
-              ? `/business/refunds/${result.resourceId}`
-              : `/app/transactions/${result.operationType}/${result.resourceId}`
+            result.operationType === "MOCK_DEPOSIT" ||
+            result.operationType === "MOCK_WITHDRAWAL"
+              ? `/app/mock-bank/operations/${result.resourceId}`
+              : result.operationType === "REFUND"
+                ? `/business/refunds/${result.resourceId}`
+                : `/app/transactions/${result.operationType}/${result.resourceId}`
           }
         >
           Xem chi tiết
@@ -451,21 +479,35 @@ export function CommandsPage() {
               >
                 <div>
                   <strong>
-                    {result.status === "SUCCEEDED"
-                      ? result.operationType === "TRANSFER"
-                        ? "Đã chuyển tiền"
-                        : result.operationType === "PAYMENT"
-                          ? "Đã thanh toán"
-                          : result.operationType === "REFUND"
-                            ? "Đã hoàn tiền"
-                            : "Đã nhận tiền demo"
-                      : result.operationType === "TRANSFER"
-                        ? "Chuyển tiền bị từ chối"
-                        : result.operationType === "PAYMENT"
-                          ? "Thanh toán bị từ chối"
-                          : result.operationType === "REFUND"
-                            ? "Hoàn tiền bị từ chối"
-                            : "Cấp tiền bị từ chối"}
+                    {result.status === "PENDING"
+                      ? result.operationType === "MOCK_WITHDRAWAL"
+                        ? "Đang chờ rút tiền mô phỏng"
+                        : "Đang chờ nạp tiền mô phỏng"
+                      : result.status === "NEEDS_REVIEW"
+                        ? "Cần đối soát ngân hàng mô phỏng"
+                        : result.status === "SUCCEEDED"
+                          ? result.operationType === "TRANSFER"
+                            ? "Đã chuyển tiền"
+                            : result.operationType === "PAYMENT"
+                              ? "Đã thanh toán"
+                              : result.operationType === "REFUND"
+                                ? "Đã hoàn tiền"
+                                : result.operationType === "MOCK_DEPOSIT"
+                                  ? "Đã nạp tiền mô phỏng"
+                                  : result.operationType === "MOCK_WITHDRAWAL"
+                                    ? "Đã rút tiền mô phỏng"
+                                    : "Đã nhận tiền demo"
+                          : result.operationType === "TRANSFER"
+                            ? "Chuyển tiền bị từ chối"
+                            : result.operationType === "PAYMENT"
+                              ? "Thanh toán bị từ chối"
+                              : result.operationType === "REFUND"
+                                ? "Hoàn tiền bị từ chối"
+                                : result.operationType === "MOCK_DEPOSIT"
+                                  ? "Nạp tiền mô phỏng thất bại"
+                                  : result.operationType === "MOCK_WITHDRAWAL"
+                                    ? "Rút tiền mô phỏng thất bại"
+                                    : "Cấp tiền bị từ chối"}
                   </strong>
                   <p>
                     {new Date(result.createdAt).toLocaleString("vi-VN", {
