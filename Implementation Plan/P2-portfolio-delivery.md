@@ -70,4 +70,4 @@ Ngày 29/11/2026. Phạm vi gồm chốt P1c, Developer Sandbox và vận hành.
 | Tạo checkout và thanh toán | 8 | 2 | 4.207 ms | 0,65 lượt/s | 0 |
 
 - Kết quả JSON và năm ảnh Chromium của lần chạy nằm tại `.tools/portfolio-1795961201861/`. [Lệnh chạy lại và sơ đồ](../README.md#demo-checkout-và-webhook)
-- P1c đã có CI trên nhánh phát hành riêng. Thay đổi P2 và tích hợp WorkspaceEcommerce nằm tại local. Demo dùng một merchant, một receiver và VND mô phỏng.
+- P1c đã có CI trên nhánh phát hành riêng ([GitHub Actions #46268800958](https://github.com/anhkhuong04/NexaPay/actions/runs/46268800958)). P2 (Developer Sandbox, Console đối soát, 170 backend / 79 frontend unit / 62 E2E) đã vượt qua toàn bộ quy trình kiểm chứng trên GitHub Actions ([GitHub Actions #46341947868](https://github.com/anhkhuong04/NexaPay/actions/runs/46341947868)). Demo hai hệ thống dùng một merchant, một receiver và VND mô phỏng.

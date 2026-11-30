@@ -59,7 +59,7 @@ Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sá
 | P1b-05 Owned CSV Export | [Slice plan](<../Implementation Plan/P1b-05-owned-csv-export.md>) | VERIFIED — final 157 backend / 72 unit / 60 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
 | P1b-06 Release Readiness | [Slice plan](<../Implementation Plan/P1b-06-release-readiness.md>) | VERIFIED — 157 backend / 72 unit / 60 E2E, restart PASS, P1b DoD closed; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
 | P1c-01 Mock Banking | [Kế hoạch và bằng chứng](<../Implementation Plan/P1c-01-mock-banking.md>) | V12 đạt local với 166 backend, 62 E2E, smoke test, đối soát 0 sai lệch và [CI đạt](https://github.com/anhkhuong04/NexaPay/actions/runs/46268800958) trên nhánh P1c |
-| P2 · Portfolio | [Kế hoạch ba giai đoạn](<../Implementation Plan/P2-portfolio-delivery.md>) | VERIFIED — 170 backend / 79 frontend unit / 62 E2E, runtime smoke và đối soát 0 sai lệch |
+| P2 · Portfolio | [Kế hoạch ba giai đoạn](<../Implementation Plan/P2-portfolio-delivery.md>) | VERIFIED — 170 backend / 79 frontend unit / 62 E2E, runtime smoke và đối soát 0 sai lệch; [CI đạt](https://github.com/anhkhuong04/NexaPay/actions/runs/46341947868) |
 
 ## Artifacts implementation
 
