@@ -1,4 +1,5 @@
 import { HistoryExportButton } from "./HistoryExportButton";
+import { newOperationKey } from "./operationKey";
 import { useEffect, useState } from "react";
 import {
   Button,
@@ -231,7 +232,7 @@ function SendPanel({
   });
   function confirm() {
     if (!review || intent) return;
-    const key = crypto.randomUUID();
+    const key = newOperationKey();
     try {
       saveRecovery({
         actorId: session.userId,

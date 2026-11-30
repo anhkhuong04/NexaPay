@@ -2,9 +2,9 @@
 
 **Date:** 2026-11-01
 
-**Updated:** 2026-11-29
+**Updated:** 2026-11-30
 
-**Status:** P0, P1a và P1b đã nghiệm thu. P1c Mock Banking đạt nghiệm thu kỹ thuật local trên V12. GitHub Actions cho V12 chưa chạy.
+**Trạng thái.** P0 đến P1c V12 và P2 (Developer Sandbox, Console đối soát, demo hai hệ thống) đã có bằng chứng nghiệm thu local và CI.
 
 ## Đọc theo thứ tự
 
@@ -15,6 +15,7 @@
 | [ADR-001](adr/ADR-001-project-baseline.md) | Quyết định đã chốt, lý do, trade-offs và default config |
 | [ADR-002 P1b](adr/ADR-002-p1b-delivery-operations.md) | Chi tiết event/retry, ADMIN/lock, receiver và CSV được chốt cho implementation P1b |
 | [ADR-003 P1c](adr/ADR-003-p1c-mock-banking.md) | Thông số Mock Banking P1c: MOCK_CLEARING, WITHDRAWAL_HOLD, callback HMAC, timeout 15m và đối soát |
+| [ADR-004 P2](adr/ADR-004-merchant-sandbox.md) | Credential server của merchant, checkout idempotent và xác nhận webhook của WorkspaceEcommerce |
 | [Money Movement & Recovery](NexaPay_MONEY_MOVEMENT_SPEC_v0.2.md) | Account/ledger, atomicity, idempotency/recovery, lock policy, hold/callback và tests |
 | [System Architecture](NexaPay_SYSTEM_ARCHITECTURE_v0.1.md) | Modules, conceptual ERD, deployment, security, API/frontend boundaries |
 | [UI/UX](NexaPay_UIUX_DESIGN_SPEC_v0.1.md) | Routes, screens, interaction/recovery, responsive/accessibility và UI gates |
@@ -29,12 +30,13 @@ Tên ba file vẫn có `_v0.1` để giữ link/open tabs; nội dung hiện t�
 - PRD sở hữu yêu cầu; ADR sở hữu quyết định; Money Spec sở hữu behavior chi tiết. Khi có mâu thuẫn mới, giải quyết và đồng bộ trước code phần liên quan, không tự suy diễn một exception.
 - Visual tokens/measurements là starting values để prototype và test; không coi là screen đã được kiểm chứng. Design acceptance không đồng nghĩa implementation đã đạt.
 
-## Công việc tiếp theo
+## Tiến độ
 
 1. P0-01 đã có frontend/backend/Compose, pinned tooling, DDL/Flyway/OpenAPI và tests identity/wallet. Xem [README chạy ứng dụng](../README.md).
 2. P0-02 đã có funding/ledger/quota/commands/recovery và CLI đối soát funding; xem plan/evidence bên dưới.
 3. P0-03 đã verified P2P/history, MM-01–08 và UI/recovery; evidence ở plan bên dưới.
 4. P1c mở rộng Mock Banking với kiểm tra callback theo `sequence` và đối soát lệnh `PENDING` quá hạn. Bằng chứng local và CI của từng mốc nằm trong kế hoạch bên dưới. Demo công khai phụ thuộc hosting và ngân sách.
+5. P2 bổ sung Developer Sandbox, demo thanh toán WorkspaceEcommerce và Console đối soát. Hướng dẫn tái lập nằm trong [README](../README.md#demo-checkout-và-webhook).
 
 Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sách hosting. Các thông tin này không cản P0 local. Không có benchmark/test/deployment claim trong baseline khi chưa có evidence thực tế.
 
@@ -56,7 +58,8 @@ Thông tin kế hoạch chưa có: số giờ/tuần, hạn portfolio, ngân sá
 | P1b-04 Console Investigation & Audit | [Slice plan](<../Implementation Plan/P1b-04-console-investigation.md>) | VERIFIED — final 157 backend / 72 unit / 60 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
 | P1b-05 Owned CSV Export | [Slice plan](<../Implementation Plan/P1b-05-owned-csv-export.md>) | VERIFIED — final 157 backend / 72 unit / 60 E2E; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
 | P1b-06 Release Readiness | [Slice plan](<../Implementation Plan/P1b-06-release-readiness.md>) | VERIFIED — 157 backend / 72 unit / 60 E2E, restart PASS, P1b DoD closed; [CI passed](https://github.com/anhkhuong04/NexaPay/actions/runs/46024851928) |
-| P1c-01 Mock Banking | [Kế hoạch và bằng chứng](<../Implementation Plan/P1c-01-mock-banking.md>) | V12 đạt local với 166 backend, 62 E2E, smoke test và đối soát 0 findings |
+| P1c-01 Mock Banking | [Kế hoạch và bằng chứng](<../Implementation Plan/P1c-01-mock-banking.md>) | V12 đạt local với 166 backend, 62 E2E, smoke test, đối soát 0 sai lệch và [CI đạt](https://github.com/anhkhuong04/NexaPay/actions/runs/46268800958) trên nhánh P1c |
+| P2 · Portfolio | [Kế hoạch ba giai đoạn](<../Implementation Plan/P2-portfolio-delivery.md>) | VERIFIED — 170 backend / 79 frontend unit / 62 E2E, runtime smoke và đối soát 0 sai lệch |
 
 ## Artifacts implementation
 
@@ -91,3 +94,4 @@ Ví dụ gọi rõ skill trong task: `Dùng $nexapay-money-change để review i
 
 - [P1b operations runbook](operations/P1b-operations-runbook.md).
 - [P1c-01 Mock Banking API](api/p1c-01.openapi.yaml) và [Mock Banking wireframes](ui/P1c-01-mock-bank-wireframes.md).
+- [P2 Merchant Sandbox API](api/p2-sandbox.openapi.yaml).

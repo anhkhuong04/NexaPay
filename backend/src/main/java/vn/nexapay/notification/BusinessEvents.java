@@ -14,14 +14,17 @@ public class BusinessEvents {
   private final JdbcTemplate db;
   private final ObjectMapper json;
   private final boolean webhook;
+  private final vn.nexapay.shared.SandboxMerchant sandbox;
 
   public BusinessEvents(
       JdbcTemplate db,
       ObjectMapper json,
-      @Value("${nexapay.webhook.enabled:false}") boolean webhook) {
+      @Value("${nexapay.webhook.enabled:false}") boolean webhook,
+      vn.nexapay.shared.SandboxMerchant sandbox) {
     this.db = db;
     this.json = json;
     this.webhook = webhook;
+    this.sandbox = sandbox;
   }
 
   @Transactional(propagation = Propagation.MANDATORY)
@@ -78,7 +81,9 @@ public class BusinessEvents {
           target.scopeId());
     }
     enqueue(id, "IN_APP");
-    if (webhook && draft.merchantId() != null) enqueue(id, "WEBHOOK");
+    if (webhook
+        && draft.merchantId() != null
+        && sandbox.deliversToConfiguredMerchant(draft.merchantId())) enqueue(id, "WEBHOOK");
     return id;
   }
 

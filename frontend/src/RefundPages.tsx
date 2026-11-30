@@ -1,4 +1,5 @@
 import { HistoryExportButton } from "./HistoryExportButton";
+import { newOperationKey } from "./operationKey";
 import { DateRangeFilter } from "./DateRangeFilter";
 import { useEffect, useState } from "react";
 import {
@@ -206,7 +207,7 @@ function RefundPanel({
   const active = merchant.status === "ACTIVE" && wallet.status === "ACTIVE";
   function confirm() {
     if (!review) return;
-    const key = crypto.randomUUID();
+    const key = newOperationKey();
     const ref: Recovery = {
       actorId: session.userId,
       environmentEpoch: caps.environmentEpoch,

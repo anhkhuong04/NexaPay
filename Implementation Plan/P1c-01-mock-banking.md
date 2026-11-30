@@ -1,7 +1,7 @@
 # P1c-01 — Mock Banking (Deposit & Withdrawal Hold Lifecycle)
 
 **Ngày:** 2026-11-27<br>
-**Trạng thái:** V12 đạt nghiệm thu kỹ thuật local theo `MM-10` và `MM-11`. GitHub Actions cho V12 chưa chạy.<br>
+**Trạng thái:** V12 đạt nghiệm thu theo `MM-10` và `MM-11` ở local và GitHub Actions.<br>
 **Spec:** [Context](../Docs/NexaPay_Context.md), [PRD](../Docs/NexaPay_PRD_v0.1.md) (`J-05`, `FR-B01`, `US-10`, `BR-04/05/10/11`), [ADR-001](../Docs/adr/ADR-001-project-baseline.md) (`D04`, `D15`), [ADR-003](../Docs/adr/ADR-003-p1c-mock-banking.md), [Architecture](../Docs/NexaPay_SYSTEM_ARCHITECTURE_v0.1.md) (`§4`, `§5`, `§9`), [Money Spec](../Docs/NexaPay_MONEY_MOVEMENT_SPEC_v0.2.md) (`§1`, `§4`, `§6`, `§7`, `§8`, `MM-10`, `MM-11`), [UI Spec](../Docs/NexaPay_UIUX_DESIGN_SPEC_v0.1.md) (`§3.5`, `UI-14`, `UI-S6`), [OpenAPI](../Docs/api/p1c-01.openapi.yaml), [Wireframes](../Docs/ui/P1c-01-mock-bank-wireframes.md).
 
 ## 1. Mục tiêu & Kiến trúc
@@ -58,4 +58,5 @@ Xây dựng luồng nạp tiền (`MOCK_DEPOSIT`) và rút tiền (`MOCK_WITHDRA
 - `npm run build` từ `frontend/` đạt. Kết quả 76 unit ở mục 4 thuộc lượt V11.
 - `node infra/runtime-smoke.mjs` đạt trên bản JAR V12 và PostgreSQL cô lập. Playwright chạy đủ **62/62** ca Chromium desktop/mobile.
 - `infra/reconcile.sql` chạy bằng `nexapay_app` sau E2E trả **0 findings**. Ca PostgreSQL có lệnh quá hạn xác nhận CLI trả mã khác 0 và in operation ID trước khi worker xử lý. Sau khi lệnh chuyển sang `NEEDS_REVIEW`, CLI trả 0 và khoản giữ vẫn đầy đủ.
-- OpenAPI callback, 120 liên kết Markdown và `git diff --check` đạt. GitHub Actions cho V12 chưa chạy. Demo công khai chưa triển khai.
+- OpenAPI callback, 120 liên kết Markdown và `git diff --check` đạt.
+- GitHub Actions đạt tại commit `a1af75e` trên nhánh `codex/p1c-mock-banking`. [Run 46268800958](https://github.com/anhkhuong04/NexaPay/actions/runs/46268800958)

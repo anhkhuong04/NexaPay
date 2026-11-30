@@ -11,9 +11,17 @@ import vn.nexapay.shared.ActorPrincipal;
 @RequestMapping("/api/v1/console")
 public class ConsoleInvestigationController {
   private final InvestigationService service;
+  private final ConsoleReconciliation reconciliation;
 
-  public ConsoleInvestigationController(InvestigationService service) {
+  public ConsoleInvestigationController(
+      InvestigationService service, ConsoleReconciliation reconciliation) {
     this.service = service;
+    this.reconciliation = reconciliation;
+  }
+
+  @GetMapping("/reconciliation")
+  ConsoleReconciliation.Snapshot reconcile(@AuthenticationPrincipal ActorPrincipal actor) {
+    return reconciliation.snapshot(actor.id());
   }
 
   @GetMapping("/transactions")

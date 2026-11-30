@@ -23,6 +23,7 @@ public class SpaController {
     "/console/users",
     "/console/deliveries",
     "/console/overview",
+    "/console/reconciliation",
     "/console/transactions",
     "/console/transactions/{type}/{id}",
     "/console/audit",

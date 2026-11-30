@@ -1,4 +1,5 @@
 import { ConsoleInvestigationPage } from "./ConsoleInvestigation";
+import { ConsoleReconciliationPage } from "./ConsoleReconciliation";
 import { DeliveryPage } from "./DeliveryPages";
 import { ConsoleLayout } from "./ConsoleLayout";
 import { ConsoleUsersPage } from "./ConsoleUsersPage";
@@ -490,6 +491,7 @@ function AppShell({ session }: { session: Session }) {
           <nav aria-label="Console">
             <NavLink to="/console/overview">Tổng quan</NavLink>
             <NavLink to="/console/transactions">Giao dịch</NavLink>
+            <NavLink to="/console/reconciliation">Đối soát sổ cái</NavLink>
             <NavLink to="/console/mock-bank">Đối soát ngân hàng</NavLink>
             <NavLink to="/console/audit">Audit</NavLink>
             <NavLink to="/console/deliveries">Delivery</NavLink>
@@ -888,6 +890,10 @@ export function App() {
           <Route element={<ConsoleLayout />}>
             <Route index element={<Navigate to="overview" replace />} />
             <Route path="overview" element={<ConsoleInvestigationPage />} />
+            <Route
+              path="reconciliation"
+              element={<ConsoleReconciliationPage />}
+            />
             <Route path="transactions" element={<ConsoleInvestigationPage />} />
             <Route
               path="transactions/:type/:id"

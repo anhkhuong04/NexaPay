@@ -1,4 +1,5 @@
 import { HistoryExportButton } from "./HistoryExportButton";
+import { newOperationKey } from "./operationKey";
 import { DateRangeFilter } from "./DateRangeFilter";
 import { useEffect, useState } from "react";
 import {
@@ -88,14 +89,15 @@ export function RequestShare({ reference }: { reference: string }) {
           </Field>
           <div className="funding-actions">
             <Button
-              onClick={() => {
-                void navigator.clipboard.writeText(url).then(
-                  () => setNotice("Đã sao chép liên kết."),
-                  () =>
-                    setNotice(
-                      "Chưa thể sao chép. Bạn có thể chọn liên kết ở trên.",
-                    ),
-                );
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(url);
+                  setNotice("Đã sao chép liên kết.");
+                } catch {
+                  setNotice(
+                    "Chưa thể sao chép. Bạn có thể chọn liên kết ở trên.",
+                  );
+                }
               }}
             >
               Sao chép liên kết
@@ -220,7 +222,7 @@ function CreateForm({
       });
       return;
     }
-    const key = crypto.randomUUID();
+    const key = newOperationKey();
     const ref = {
       actor: session.userId,
       merchant,

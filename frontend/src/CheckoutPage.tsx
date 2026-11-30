@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { newOperationKey } from "./operationKey";
 import { Button } from "@fluentui/react-components";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
@@ -178,7 +179,7 @@ function PayPanel({
     }
   }
   function confirm() {
-    const key = crypto.randomUUID();
+    const key = newOperationKey();
     const body: PayInput = {
       reference: checkout.publicRef,
       amount: checkout.amount,

@@ -94,7 +94,7 @@ class P1cMigrationIntegrationTest {
       UUID legacyEvent = UUID.randomUUID();
       createV11QueuedDeposit(owner, queued, legacyEvent);
       flyway(pg).migrate();
-      assertThat(flyway(pg).info().current().getVersion().getVersion()).isEqualTo("12");
+      assertThat(flyway(pg).info().current().getVersion().getVersion()).isEqualTo("13");
       assertThat(
               owner.queryForMap(
                   "SELECT outcome,provider_sequence FROM mock_bank_callback_inbox WHERE event_id=?",

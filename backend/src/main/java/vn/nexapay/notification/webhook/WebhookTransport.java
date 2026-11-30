@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import vn.nexapay.notification.OutboxStore;
+import vn.nexapay.shared.SandboxMerchant;
 
 @Service
 @ConditionalOnProperty(name = "nexapay.webhook.enabled", havingValue = "true")
@@ -17,21 +18,25 @@ public class WebhookTransport {
 
   private final WebhookPolicy policy;
   private final WebhookSigner signer;
+  private final SandboxMerchant sandbox;
   private final HttpClient client =
       HttpClient.newBuilder()
           .connectTimeout(Duration.ofSeconds(5))
           .followRedirects(HttpClient.Redirect.NEVER)
           .build();
 
-  public WebhookTransport(WebhookPolicy policy, WebhookSigner signer) {
+  public WebhookTransport(WebhookPolicy policy, WebhookSigner signer, SandboxMerchant sandbox) {
     this.policy = policy;
     this.signer = signer;
+    this.sandbox = sandbox;
   }
 
   @Transactional(propagation = Propagation.NEVER)
   public Outcome send(OutboxStore.Lease lease) {
     if (!lease.consumer().equals("WEBHOOK"))
       return new Outcome(false, null, "INVALID_DELIVERY_CHANNEL");
+    if (!sandbox.deliversToConfiguredMerchant(lease.merchantId()))
+      return new Outcome(false, null, "DESTINATION_BLOCKED");
     java.net.URI target;
     try {
       target = policy.destination(lease.destinationKey());

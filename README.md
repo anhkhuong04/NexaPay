@@ -16,6 +16,66 @@ P0 Wallet MVP đã nghiệm thu local và
 
 P1a, P1b và P1c Mock Banking đã triển khai. P1c có đối chiếu sequence callback và báo lệnh `PENDING` quá hạn trong CLI từ migration V12. Xem [kế hoạch và bằng chứng P1c](<Implementation Plan/P1c-01-mock-banking.md>) và [nghiệm thu P1b](<Implementation Plan/P1b-06-release-readiness.md>). Số test và liên kết CI trong từng mục ghi lại kết quả tại thời điểm nghiệm thu mốc đó.
 
+P2 bổ sung Developer Sandbox để WorkspaceEcommerce tạo checkout và xác nhận đơn
+qua webhook, cùng màn Đối soát của Console. Xem [kế hoạch và bằng chứng P2](<Implementation Plan/P2-portfolio-delivery.md>).
+
+## Demo checkout và webhook
+
+WorkspaceEcommerce lưu đơn Pending rồi dùng API server-to-server để lấy URL
+checkout. Khách thanh toán bằng ví VND mô phỏng trên NexaPay. Sau khi ghi sổ thành
+công, NexaPay gửi webhook HMAC. WorkspaceEcommerce tra lại giao dịch đã commit,
+đối chiếu đơn và số tiền rồi ghi Paid. Trang kết quả của cửa hàng đọc trạng thái từ
+WorkspaceEcommerce.
+
+```mermaid
+sequenceDiagram
+    participant B as Trình duyệt
+    participant W as WorkspaceEcommerce
+    participant N as NexaPay
+    B->>W: Đặt đơn NexaPay
+    W->>W: Lưu đơn Pending
+    W->>N: Tạo checkout cho mã đơn
+    W-->>B: Trả URL checkout
+    B->>N: Xác nhận thanh toán bằng ví
+    N->>N: Commit thanh toán, sổ cái và outbox
+    N->>W: Gửi webhook đã ký
+    W->>N: Đọc giao dịch đã commit
+    W->>W: Đối chiếu rồi ghi Paid
+    B->>W: Đọc trạng thái đơn
+```
+
+Cần hai repository cùng phiên bản đã tích hợp, Java 21, Node 22.18+, .NET 10,
+Docker và Corepack. Từ root NexaPay trong PowerShell, build hai backend và
+cài các dependency trình duyệt.
+
+```powershell
+Push-Location frontend
+npm ci
+npm run build
+node ./node_modules/@playwright/test/cli.js install chromium
+Pop-Location
+./backend/mvnw.cmd -f backend/pom.xml -B -ntp -Pweb -DskipTests package
+
+Push-Location ../WorkspaceEcommerce
+dotnet tool restore
+dotnet build src/WorkspaceEcommerce.Api/WorkspaceEcommerce.Api.csproj
+Push-Location frontend
+corepack pnpm install --frozen-lockfile
+Pop-Location
+Pop-Location
+
+node infra/portfolio-demo.mjs ../WorkspaceEcommerce --browser
+```
+
+Harness dùng hai PostgreSQL tạm, tạo dữ liệu giả và tự dừng tiến trình sau khi
+chạy. Cần cổng loopback 15448, 15882–15885, 18120 và 18448 còn trống. Kịch bản
+trả HTTP 503 ở lần gửi webhook đầu, đợi NexaPay gửi lại rồi kiểm tra trạng thái
+Paid, từ chối chữ ký hoặc dữ liệu sai, tra bút toán bằng Console và chạy đối soát
+sau bài đo tải local. JSON kết quả, ảnh Chromium và log được lưu tại
+`.tools/portfolio-<timestamp>/`. Bỏ `--browser` để chạy qua HTTP API.
+
+Sandbox mặc định tắt. Hợp đồng, phạm vi khóa và biến cấu hình nằm ở [OpenAPI](Docs/api/p2-sandbox.openapi.yaml) và [ADR-004](Docs/adr/ADR-004-merchant-sandbox.md).
+
 ## Chạy local
 
 Cần Java 21, Node 22.18+, Docker/Compose. Maven Wrapper có sẵn, không cần Maven
@@ -38,6 +98,35 @@ docker compose --env-file .env -f infra/compose.yaml stop
 
 Dữ liệu vẫn nằm trong volume `pgdata`. Nếu thay mật khẩu `.env` sau khi DB đã
 khởi tạo, cần đổi credential trong PostgreSQL tương ứng; sửa env không tự đổi role.
+
+## Truy cập từ điện thoại cùng mạng
+
+NexaPay hỗ trợ trình duyệt mobile. Chromium trong CI kiểm tra màn hình 390 × 844
+với thao tác chạm. Để dùng điện thoại hoặc máy khác trên cùng mạng Wi-Fi/LAN, lấy
+IPv4 của cạc Wi-Fi/Ethernet bằng `ipconfig` rồi chạy từ root NexaPay.
+
+```powershell
+$env:APP_LAN_IP = '192.168.1.17' # Thay bằng IPv4 hiện tại của máy chạy Docker
+docker compose --env-file .env -f infra/compose.yaml -f infra/compose.lan.yaml --profile app up --build -d
+```
+
+Mở `http://192.168.1.17:8080` trên thiết bị. Thay `8080` bằng `APP_PORT` trong
+`.env` nếu đã đổi cổng. Compose giữ địa chỉ loopback cho máy chủ, mở thêm cổng
+ứng dụng trên đúng IPv4 đã chọn và giữ PostgreSQL trên loopback. Giao diện và API
+dùng chung địa chỉ. Dùng profile `local`, tài khoản giả và Wi-Fi tin cậy cho demo
+HTTP. Khi địa chỉ IPv4 đổi, cập nhật `APP_LAN_IP` và chạy lại lệnh.
+
+Nếu máy chủ truy cập được nhưng thiết bị khác bị timeout, kiểm tra thiết bị có
+cùng mạng và Wi-Fi khách có chặn kết nối ngang giữa thiết bị hay không. Nếu
+Windows Firewall chặn cổng, chạy lệnh sau trong PowerShell bằng quyền
+Administrator. Điều chỉnh IPv4, subnet, tên cạc và cổng theo máy.
+
+```powershell
+New-NetFirewallRule -DisplayName 'NexaPay LAN demo' -Direction Inbound -Action Allow -Protocol TCP -LocalAddress 192.168.1.17 -LocalPort 8080 -RemoteAddress 192.168.1.0/24 -InterfaceAlias 'Wi-Fi' -Profile Public,Private
+```
+
+Để quay lại chế độ chỉ trên máy chủ, chạy `docker compose --env-file .env -f infra/compose.yaml --profile app up -d`.
+Nếu đã tạo quy tắc firewall ở trên, gỡ quy tắc bằng `Remove-NetFirewallRule -DisplayName 'NexaPay LAN demo'`.
 
 ## Phát triển
 

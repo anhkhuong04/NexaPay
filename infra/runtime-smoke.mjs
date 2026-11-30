@@ -169,7 +169,7 @@ try {
   assert.equal(walletHold.availableBalance,'27000');assert.equal(walletHold.heldBalance,'30000');assert.equal(walletHold.totalBalance,'57000');
   for(const path of ['/app/deposit','/app/withdraw',`/app/mock-bank/operations/${depAcc.operationId}`,'/console/mock-bank']){const r=await request(path);assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/text\/html/);}
   assert.equal((await request('/api/v1/console/mock-bank/operations')).status,403);
-  assert.equal(sql("SELECT count(*) FROM ledger_transactions WHERE operation_type='MOCK_DEPOSIT_CREDIT';"),'1');
+  assert.equal(sql(`SELECT count(*) FROM ledger_transactions WHERE operation_type='MOCK_DEPOSIT_CREDIT' AND operation_id='${depAcc.operationId}';`),'1');
   await stop(); cookie = ''; await start(false,false);
   const secure = await request('/api/v1/auth/csrf'); assert.equal(secure.status, 200);
   const header = secure.headers.getSetCookie().find(entry => entry.startsWith('JSESSIONID='));

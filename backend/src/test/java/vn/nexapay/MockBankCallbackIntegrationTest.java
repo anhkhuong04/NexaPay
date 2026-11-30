@@ -73,6 +73,7 @@ class MockBankCallbackIntegrationTest extends P1bIntegrationSupport {
                 "simulationScenario", "TIMEOUT"));
     assertThat(dep.getResponse().getStatus()).isEqualTo(202);
     UUID opId = UUID.fromString(node(dep).get("operationId").asText());
+    dispatcher.dispatchOnce();
 
     UUID evt1 = UUID.randomUUID();
     byte[] validBody =
@@ -231,6 +232,7 @@ class MockBankCallbackIntegrationTest extends P1bIntegrationSupport {
                 "simulationScenario", "TIMEOUT"));
     assertThat(accepted.getResponse().getStatus()).isEqualTo(202);
     UUID opId = UUID.fromString(node(accepted).path("operationId").asText());
+    dispatcher.dispatchOnce();
     assertThat(
             node(withdrawalCallback(opId, "PENDING", 2, "PENDING_OBSERVED", 200))
                 .path("applied")

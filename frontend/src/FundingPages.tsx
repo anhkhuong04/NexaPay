@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { newOperationKey } from "./operationKey";
 import { Button } from "@fluentui/react-components";
 import {
   useInfiniteQuery,
@@ -214,7 +215,7 @@ function FundingPanel({
     }
   }
   function confirm() {
-    const key = crypto.randomUUID();
+    const key = newOperationKey();
     const body: FundingInput = {
       amount: capabilities.presetAmount,
       currency: "VND",

@@ -1,0 +1,96 @@
+openapi: 3.1.0
+info:
+  title: NexaPay Merchant Sandbox
+  version: 1.0.0
+servers:
+  - url: /api/v1/sandbox
+security:
+  - merchantKey: []
+paths:
+  /checkouts:
+    post:
+      summary: Create or replay checkout for one simulated merchant order
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          description: Must equal externalOrderId.
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [externalOrderId, amount, currency, description]
+              properties:
+                externalOrderId: { type: string, format: uuid }
+                amount: { $ref: '#/components/schemas/Amount' }
+                currency: { const: VND }
+                description: { type: string, minLength: 1, maxLength: 140 }
+      responses:
+        '200':
+          description: Create or replay the existing checkout.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Checkout' }
+        '400': { description: Malformed order or amount }
+        '401': { description: Invalid merchant bearer key }
+        '404': { description: Sandbox disabled or merchant access no longer live }
+        '409': { description: Changed intent or inactive merchant }
+  /checkouts/{orderId}:
+    get:
+      summary: Recover the checkout and its authoritative status for an order
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Owned sandbox checkout.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Checkout' }
+        '401': { description: Invalid merchant bearer key }
+        '404': { description: Order not observed within this merchant scope }
+  /payments/{paymentId}:
+    get:
+      summary: Read a committed sandbox capture before fulfilling an order
+      parameters:
+        - in: path
+          name: paymentId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Capture and its merchant order reference.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Capture' }
+        '401': { description: Invalid merchant bearer key }
+        '404': { description: Capture not observed within this merchant scope }
+components:
+  securitySchemes:
+    merchantKey: { type: http, scheme: bearer }
+  schemas:
+    Amount: { type: string, pattern: '^(100000000|[1-9][0-9]{0,7})$' }
+    Checkout:
+      type: object
+      required: [externalOrderId, requestId, checkoutUrl, status, amount, currency, paymentId]
+      properties:
+        externalOrderId: { type: string, format: uuid }
+        requestId: { type: string, format: uuid }
+        checkoutUrl: { type: string, format: uri }
+        status: { enum: [PENDING, PAID, CANCELLED, EXPIRED] }
+        amount: { $ref: '#/components/schemas/Amount' }
+        currency: { const: VND }
+        paymentId: { type: [string, 'null'], format: uuid }
+    Capture:
+      type: object
+      required: [externalOrderId, paymentId, amount, currency]
+      properties:
+        externalOrderId: { type: string, format: uuid }
+        paymentId: { type: string, format: uuid }
+        amount: { $ref: '#/components/schemas/Amount' }
+        currency: { const: VND }

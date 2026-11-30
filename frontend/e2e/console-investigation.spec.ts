@@ -139,6 +139,11 @@ test("Console follows actual results journals events and investigation audit", a
       contentType: "application/json",
     });
     expect(axe.violations).toEqual([]);
+    await page.goto("/console/reconciliation");
+    await expect(
+      page.getByRole("heading", { name: "Đối soát sổ cái", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText(/Không phát hiện sai lệch/)).toBeVisible();
     await page.goto("/console/overview");
     await expect(
       page.getByText("Người dùng được tạo", { exact: true }),

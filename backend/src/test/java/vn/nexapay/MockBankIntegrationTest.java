@@ -261,6 +261,7 @@ class MockBankIntegrationTest extends P1bIntegrationSupport {
     assertThat(afterConcurrent.get("availableBalance").asText()).isEqualTo("60000");
     assertThat(afterConcurrent.get("heldBalance").asText()).isEqualTo("40000");
     assertThat(afterConcurrent.get("totalBalance").asText()).isEqualTo("100000");
+    dispatcher.dispatchOnce();
 
     // Now test CUSTOMER_MAX (10^12) across available + held on another fresh actor
     var highUser = actor();

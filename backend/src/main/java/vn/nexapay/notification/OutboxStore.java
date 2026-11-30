@@ -16,7 +16,8 @@ public class OutboxStore {
       int cycle,
       int attempt,
       String payload,
-      String destinationKey) {}
+      String destinationKey,
+      UUID merchantId) {}
 
   private final JdbcTemplate db;
   private final MeterRegistry metrics;
@@ -63,7 +64,7 @@ public class OutboxStore {
         id);
     var lease =
         db.queryForObject(
-            "SELECT d.*,e.payload FROM outbox_dispatches d JOIN outbox_events e ON e.id=d.event_id WHERE d.id=?",
+            "SELECT d.*,e.payload,e.merchant_id FROM outbox_dispatches d JOIN outbox_events e ON e.id=d.event_id WHERE d.id=?",
             (r, n) ->
                 new Lease(
                     id,
@@ -73,7 +74,8 @@ public class OutboxStore {
                     r.getInt("cycle"),
                     r.getInt("attempts"),
                     r.getString("payload"),
-                    r.getString("destination_key")),
+                    r.getString("destination_key"),
+                    r.getObject("merchant_id", UUID.class)),
             id);
     db.update(
         "INSERT INTO dispatch_attempts(dispatch_id,cycle,attempt) VALUES(?,?,?)",

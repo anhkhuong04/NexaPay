@@ -57,6 +57,12 @@ nexapay:
     target: ${NEXAPAY_WEBHOOK_TARGET:}
     allowed-targets: ${NEXAPAY_WEBHOOK_ALLOWED_TARGETS:}
     secret: ${NEXAPAY_WEBHOOK_SECRET:}
+  sandbox:
+    enabled: ${NEXAPAY_SANDBOX_ENABLED:false}
+    merchant-id: ${NEXAPAY_SANDBOX_MERCHANT_ID:}
+    owner-id: ${NEXAPAY_SANDBOX_OWNER_ID:}
+    key: ${NEXAPAY_SANDBOX_KEY:}
+    checkout-origin: ${NEXAPAY_SANDBOX_CHECKOUT_ORIGIN:}
   mockbank:
     callback-secret: ${NEXAPAY_MOCKBANK_CALLBACK_SECRET:}
     simulation-triggers-enabled: ${NEXAPAY_MOCKBANK_SIMULATION_TRIGGERS_ENABLED:false}

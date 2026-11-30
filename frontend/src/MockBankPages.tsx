@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { newOperationKey } from "./operationKey";
 import {
   Badge,
   Button,
@@ -243,7 +244,7 @@ function MockBankSubmitPanel({
       setFormError("Số dư khả dụng không đủ để thực hiện rút tiền.");
       return;
     }
-    const key = crypto.randomUUID();
+    const key = newOperationKey();
     const rec: MockBankRecovery = {
       actorId: session.userId,
       operationType: type,
