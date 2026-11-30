@@ -91,6 +91,9 @@ test("Console follows actual results journals events and investigation audit", a
       .getByLabel("Operation / command / payment / journal ID")
       .fill(paid.result.paymentId);
     await page.getByRole("button", { name: "Áp dụng bộ lọc" }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`transactionId=${paid.result.paymentId}`),
+    );
     await page
       .getByRole("link", { name: "PAYMENT · SUCCEEDED", exact: true })
       .click();
