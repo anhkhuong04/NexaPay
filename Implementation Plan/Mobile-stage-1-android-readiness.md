@@ -16,6 +16,14 @@
 | Mobile | Typecheck, lint, format, unit, audit, Android prebuild và Gradle assembleRelease |
 | APK | Xác minh chữ ký, ghi origin và ABI, thử cài và chạy trên thiết bị Android |
 
-## Bằng chứng
+## Bằng chứng ngày 07/12/2026
 
-Ghi kết quả thực chạy và kết quả GitHub Actions khi có. Xem [hướng dẫn cài và kiểm chứng](../mobile/README.md).
+- [GitHub Actions](https://github.com/anhkhuong04/NexaPay/actions/runs/47763149684) đạt ở commit `510c69d`. Job Web/Backend đạt 181 ca Maven/PostgreSQL, 79 unit Web, 62 Playwright desktop/mobile, Mobile Auth smoke và đối soát. Job Android đạt 32 unit, typecheck, lint, format, audit, Expo prebuild và Gradle `:app:assembleRelease`. APK CI dành cho môi trường emulator.
+- Cả hai dự án npm đã cài từ lockfile và `npm audit --audit-level=moderate` trả 0 lỗ hổng. Web cập nhật `cross-spawn` và `minimatch`. Mobile cập nhật `minimatch` cho nhánh phụ thuộc `@expo/fingerprint`.
+- Với bản Web đang phát triển trong workspace, Playwright đạt 59 ca trong lượt chạy cùng Gradle. Ba ca chạm timeout đã đạt khi chạy lại riêng. Ca hồi quy số dư sau hoàn tiền đã đạt trên desktop và mobile trong lượt chính. Web unit đạt 84 ca trong lượt chạy song song và ca Console chạm timeout đã đạt khi chạy riêng.
+- Android LAN ARM64 được build từ source Mobile khớp commit `510c69d`, có bundle JavaScript nhúng. Trên Windows, chạy từ đường dẫn ngắn và đặt `-DCMAKE_OBJECT_PATH_MAX=245` cho CMake trong Gradle đã sinh. APK qua `apksigner verify` và kiểm tra ZIP alignment 16 KB.
+- Cài và mở APK trên Nokia 8 chạy Android 9. App truy cập backend qua Wi-Fi với ADB reverse trống. Ca đăng nhập, nhận 100.000 ₫ demo, mở link và thanh toán 17.000 ₫ đạt. Server ghi `PAID` với một payment và hai bút toán -17.000 ₫, +17.000 ₫. App cũng ghi nhận ca nạp 21.000 ₫ qua ngân hàng mô phỏng thành công. Đối soát sau hai lượt trả 0 sai lệch.
+- Hai nhóm CSV snapshot và nâng cấp dữ liệu từ V6 chạm timeout trong lần chạy Maven song song trên Windows. Chạy riêng lại đúng hai nhóm, giữ nguyên timeout và các khẳng định, đạt 4/4.
+- Khi mở link thanh toán lúc biên lai nạp tiền đang mở, nút **Back to wallet** trên biên lai thanh toán đã quay về biên lai nạp tiền. Bấm tiếp **Back to wallet** ở đó thì về ví. Đây là điểm điều hướng còn mở.
+
+Xem [hướng dẫn cài và kiểm chứng](../mobile/README.md).
