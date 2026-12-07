@@ -1,10 +1,13 @@
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
 gradle.beforeSettings { settings ->
-    settings.pluginManagement.repositories.maven {
-        name = 'FoojayPluginPortal'
-        url = uri('https://plugins.gradle.org/m2')
-        content {
-            includeGroup('org.gradle.toolchains.foojay-resolver-convention')
-            includeGroup('org.gradle.toolchains')
+    settings.pluginManagement.repositories.all { repository ->
+        if (repository instanceof MavenArtifactRepository &&
+                repository.url?.host in ['repo.maven.apache.org', 'dl.google.com']) {
+            repository.content {
+                excludeGroup('org.gradle.toolchains.foojay-resolver-convention')
+                excludeGroup('org.gradle.toolchains')
+            }
         }
     }
 }
