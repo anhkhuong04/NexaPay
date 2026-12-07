@@ -19,6 +19,7 @@
 | [ADR-005 Mobile](adr/ADR-005-mobile-app-and-auth.md) | Kiến trúc Android-first, Mobile Auth và migration V14 |
 | [Kế hoạch Mobile](NexaPay_MOBILE_IMPLEMENTATION_PLAN.md) | Phạm vi và bằng chứng M0–M5 |
 | [Giai đoạn 1 Android](<../Implementation Plan/Mobile-stage-1-android-readiness.md>) | Hồi quy, CI và đóng gói APK demo |
+| [Giai đoạn 2 Android](<../Implementation Plan/Mobile-stage-2-https-release.md>) | HTTPS, App Links, ký và nghiệm thu Android |
 | [OpenAPI Mobile Auth](api/mobile-auth.openapi.yaml) | Hợp đồng xác thực và quản lý phiên Mobile |
 | [Money Movement & Recovery](NexaPay_MONEY_MOVEMENT_SPEC_v0.2.md) | Account/ledger, atomicity, idempotency/recovery, lock policy, hold/callback và tests |
 | [System Architecture](NexaPay_SYSTEM_ARCHITECTURE_v0.1.md) | Modules, conceptual ERD, deployment, security, API/frontend boundaries |

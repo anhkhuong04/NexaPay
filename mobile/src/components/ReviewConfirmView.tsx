@@ -189,7 +189,7 @@ export function Review({
             <Button
               variant={isSuccess ? "primary" : "secondary"}
               label="Back to wallet"
-              onPress={() => router.dismissAll()}
+              onPress={() => router.dismissTo("/(personal)/(tabs)/wallet")}
             />
           </>
         }

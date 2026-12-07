@@ -42,6 +42,19 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 
 APK dev LAN dùng cấu hình ký debug của dự án và chạy với JavaScript nhúng trong APK. Khi cấu hình API origin là loopback cho điện thoại qua USB, dùng `adb reverse tcp:<cổng-trên-app> tcp:<cổng-backend-local>`.
 
+## Đóng gói APK Android qua HTTPS
+
+Đặt `NEXAPAY_MOBILE_VARIANT=release`, `EXPO_PUBLIC_NEXAPAY_API_ORIGIN` và `EXPO_PUBLIC_NEXAPAY_CHECKOUT_ORIGIN`. Cả hai origin dùng HTTPS. Checkout origin xác định hostname Android nhận cho `/pay/`. Dùng Android prebuild sạch để áp dụng package `vn.nexapay.mobile` và intent filter có `autoVerify`.
+
+```powershell
+npx --no-install expo prebuild --clean --platform android --no-install
+Push-Location android
+.\gradlew.bat :app:assembleRelease '-PreactNativeArchitectures=arm64-v8a'
+Pop-Location
+```
+
+Bản release tạo `android/app/build/outputs/apk/release/app-release-unsigned.apk`. Dùng `apksigner sign` với keystore phát hành, rồi chạy `apksigner verify --verbose --print-certs` và đối chiếu SHA-256 với `/.well-known/assetlinks.json`. Giữ keystore và mật khẩu trong nơi lưu trữ riêng để ký bản cập nhật sau này. Trên Windows, nếu Ninja gặp giới hạn độ dài đường dẫn, build từ đường dẫn ngắn và truyền `-DCMAKE_OBJECT_PATH_MAX=245` cho CMake trong `android.defaultConfig.externalNativeBuild.cmake`. Xem [Giai đoạn 2](<../Implementation Plan/Mobile-stage-2-https-release.md>) và [Android app signing](https://developer.android.com/studio/publish/app-signing).
+
 ## Kiểm chứng
 
 ```powershell

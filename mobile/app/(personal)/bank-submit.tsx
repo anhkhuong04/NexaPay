@@ -159,7 +159,7 @@ function BankForm({ type }: { type: BankType }) {
             <Button
               variant="secondary"
               label="Back to wallet"
-              onPress={() => router.dismissAll()}
+              onPress={() => router.dismissTo("/(personal)/(tabs)/wallet")}
             />
           </>
         }

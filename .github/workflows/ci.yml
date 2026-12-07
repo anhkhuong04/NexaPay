@@ -104,6 +104,29 @@ jobs:
           npm run format:check
           npm test
           npm audit --audit-level=moderate
+      - name: Verify HTTPS Android App Links configuration
+        working-directory: mobile
+        env:
+          NEXAPAY_MOBILE_VARIANT: release
+          EXPO_PUBLIC_NEXAPAY_API_ORIGIN: https://nexpay.example.test
+          EXPO_PUBLIC_NEXAPAY_CHECKOUT_ORIGIN: https://nexpay.example.test
+        run: |
+          node ./node_modules/expo/bin/cli config --json > "$RUNNER_TEMP/nexpay-release.json"
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          import { join } from "node:path";
+          const config = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP, "nexpay-release.json")));
+          assert.equal(config.android.package, "vn.nexapay.mobile");
+          assert.deepEqual(config.android.intentFilters, [{
+            action: "VIEW",
+            autoVerify: true,
+            data: [{ scheme: "https", host: "nexpay.example.test", pathPrefix: "/pay/" }],
+            category: ["BROWSABLE", "DEFAULT"],
+          }]);
+          const buildProperties = config.plugins.find((entry) => entry[0] === "expo-build-properties");
+          assert.equal(buildProperties[1].android.usesCleartextTraffic, false);
+          NODE
       - name: Install Android build tools
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \

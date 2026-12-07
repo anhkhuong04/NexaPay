@@ -1,0 +1,15 @@
+services:
+  db:
+    ports: !reset []
+  migrate:
+    image: ${NEXPAY_HTTPS_IMAGE:-nexpay-https-preview}
+  app:
+    image: ${NEXPAY_HTTPS_IMAGE:-nexpay-https-preview}
+    ports: !reset []
+    environment:
+      SPRING_PROFILES_ACTIVE: https
+      NEXAPAY_MOBILE_ANDROID_RELEASE_SHA256: ${NEXAPAY_MOBILE_ANDROID_RELEASE_SHA256:?Set the Android release certificate fingerprint}
+      NEXAPAY_MOCKBANK_CALLBACK_SECRET: ${NEXAPAY_MOCKBANK_CALLBACK_SECRET:?Set a dedicated callback secret}
+      NEXAPAY_MOCKBANK_SIMULATION_TRIGGERS_ENABLED: 'false'
+      NEXAPAY_WEBHOOK_ENABLED: 'false'
+      NEXAPAY_SANDBOX_ENABLED: 'false'

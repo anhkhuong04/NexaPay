@@ -238,7 +238,10 @@ export default function CheckoutRoute() {
     return (
       <Screen stack>
         <Banner tone="error">This payment reference is invalid.</Banner>
-        <Button label="Back to wallet" onPress={() => router.dismissAll()} />
+        <Button
+          label="Back to wallet"
+          onPress={() => router.dismissTo("/(personal)/(tabs)/wallet")}
+        />
       </Screen>
     );
   }
