@@ -1,0 +1,10 @@
+gradle.beforeSettings { settings ->
+    settings.pluginManagement.repositories.maven {
+        name = 'FoojayPluginPortal'
+        url = uri('https://plugins.gradle.org/m2')
+        content {
+            includeGroup('org.gradle.toolchains.foojay-resolver-convention')
+            includeGroup('org.gradle.toolchains')
+        }
+    }
+}
