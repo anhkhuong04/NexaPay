@@ -142,15 +142,22 @@ public class NotificationQueries {
   }
 
   @Transactional
-  public void markRead(UUID actor, UUID id) {
+  public void markRead(UUID actor, UUID id, boolean personalOnly) {
     if (db.update(
-            "UPDATE notifications SET read_at=coalesce(read_at,clock_timestamp()) WHERE id=? AND recipient_id=?",
+            """
+            UPDATE notifications n SET read_at=coalesce(n.read_at,clock_timestamp())
+            WHERE n.id=? AND n.recipient_id=? AND (NOT ? OR EXISTS(
+              SELECT 1 FROM event_recipients r WHERE r.event_id=n.event_id
+              AND r.user_id=n.recipient_id AND r.workspace='PERSONAL' AND r.scope_id=n.recipient_id
+            ))
+            """,
             id,
-            actor)
-        == 0) throw new ApiFailure(404, "NOTIFICATION_NOT_FOUND", "Không tìm thấy thông báo.");
+            actor,
+            personalOnly)
+        == 0) throw new ApiFailure(404, "NOTIFICATION_NOT_FOUND", "Notification not found.");
   }
 
   private static ApiFailure invalid() {
-    return new ApiFailure(400, "INVALID_FILTER", "Bộ lọc thông báo không hợp lệ.");
+    return new ApiFailure(400, "INVALID_FILTER", "Invalid notification filter.");
   }
 }

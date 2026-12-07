@@ -1,0 +1,187 @@
+openapi: 3.1.0
+info:
+  title: NexPay Mobile Auth
+  version: "1"
+  description: >
+    Opaque bearer sessions for the native client. Mobile endpoints are stateless
+    at the HTTP layer. Browser APIs continue to use their Web Session and CSRF
+    contract. Tokens are returned only in login and refresh responses.
+servers:
+  - url: /api/v1/mobile/auth
+paths:
+  /register:
+    post:
+      operationId: registerMobileUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, displayName]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                password:
+                  type: string
+                  format: password
+                  minLength: 12
+                  maxLength: 64
+                  writeOnly: true
+                  description: At most 72 UTF-8 bytes.
+                displayName: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '201':
+          description: Personal account and zero-balance wallet provisioned. Login is separate.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [userId, walletId]
+                properties:
+                  userId: { type: string, format: uuid }
+                  walletId: { type: string, format: uuid }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: ACCOUNT_CONFLICT
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+  /login:
+    post:
+      operationId: loginMobile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, deviceLabel, platform]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, format: password, maxLength: 128, writeOnly: true }
+                deviceLabel: { type: string, minLength: 1, maxLength: 120 }
+                platform: { type: string, enum: [ANDROID, IOS] }
+      responses:
+        '200': { $ref: '#/components/responses/TokenPair' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: INVALID_CREDENTIALS
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /refresh:
+    post:
+      operationId: refreshMobile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+                  pattern: '^nxm_rt_[A-Za-z0-9_-]{43}$'
+                  writeOnly: true
+      responses:
+        '200': { $ref: '#/components/responses/TokenPair' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: SESSION_EXPIRED or SESSION_REVOKED. Reuse of a rotated token revokes the family while the family is within its absolute lifetime.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /session:
+    get:
+      operationId: getMobileSession
+      security:
+        - mobileBearer: []
+      responses:
+        '200':
+          description: Current actor and session. Merchant membership comes from the server.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /logout:
+    post:
+      operationId: logoutMobile
+      security:
+        - mobileBearer: []
+      responses:
+        '204': { description: Presented access token's family revoked. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+components:
+  securitySchemes:
+    mobileBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+  schemas:
+    Session:
+      type: object
+      required: [userId, roles, merchantId, authenticatedAt, absoluteExpiresAt]
+      properties:
+        userId: { type: string, format: uuid }
+        roles:
+          type: array
+          items: { type: string }
+        merchantId: { type: [string, 'null'], format: uuid }
+        authenticatedAt: { type: string, format: date-time }
+        absoluteExpiresAt: { type: string, format: date-time }
+    Tokens:
+      type: object
+      required: [accessToken, refreshToken, accessExpiresAt, absoluteExpiresAt, session]
+      properties:
+        accessToken: { type: string, pattern: '^nxm_at_[A-Za-z0-9_-]{43}$' }
+        refreshToken: { type: string, pattern: '^nxm_rt_[A-Za-z0-9_-]{43}$' }
+        accessExpiresAt: { type: string, format: date-time }
+        absoluteExpiresAt: { type: string, format: date-time }
+        session: { $ref: '#/components/schemas/Session' }
+    Error:
+      type: object
+      required: [code, message, correlationId, fieldErrors]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        correlationId: { type: string }
+        fieldErrors:
+          type: object
+          additionalProperties: { type: string }
+  responses:
+    TokenPair:
+      description: Newly issued access and refresh tokens.
+      headers:
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Tokens' }
+    BadRequest:
+      description: VALIDATION_ERROR or INVALID_REQUEST
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthenticated:
+      description: UNAUTHENTICATED
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Throttled:
+      description: RATE_LIMITED
+      headers:
+        Retry-After: { schema: { type: integer, const: 900 } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TooLarge:
+      description: REQUEST_TOO_LARGE
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

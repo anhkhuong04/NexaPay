@@ -153,6 +153,7 @@ Một nền tảng thanh toán demo có trải nghiệm đơn giản, minh bạc
 | FR-Q02 | P2 Could | Dashboard đối soát, cảnh báo sai lệch ledger/balance | Admin |
 | FR-Q03 | P2 Could | Rule-based suspicious transaction flags/limits | System/Admin |
 | FR-Q04 | P2 Could | Developer sandbox API và docs tích hợp merchant | Integrator |
+| FR-MOB01 | Mobile M0 | Đăng ký, đăng nhập, tra cứu và thu hồi phiên Mobile. Xoay refresh token, audit khi phát hiện dùng lại và cách ly bearer khỏi Web Session/CSRF theo ADR-005. | Individual/System |
 
 ## 7. Business Rules & Domain Invariants
 

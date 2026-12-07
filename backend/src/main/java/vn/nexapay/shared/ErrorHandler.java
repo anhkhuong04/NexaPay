@@ -61,7 +61,8 @@ public class ErrorHandler {
 
   @ExceptionHandler(DataIntegrityViolationException.class)
   ResponseEntity<?> conflict(HttpServletRequest r) {
-    if (!r.getRequestURI().equals("/api/v1/auth/register")) {
+    String path = r.getRequestURI().substring(r.getContextPath().length());
+    if (!path.equals("/api/v1/auth/register") && !path.equals("/api/v1/mobile/auth/register")) {
       log.error("constraint_failure correlationId={}", r.getAttribute("correlationId"));
       return errors.response(
           r,

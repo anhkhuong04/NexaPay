@@ -384,6 +384,7 @@ test("late committed refund response refreshes Business Overview after leaving t
   const f = await fixture(page);
   await page.goto(f.path);
   await page
+    .getByRole("navigation", { name: "Doanh nghiệp", exact: true })
     .getByRole("link", { name: "Tổng quan doanh nghiệp", exact: true })
     .click();
   await expect(page.getByTestId("merchant-balance")).toHaveText("10.000 ₫");
@@ -403,6 +404,7 @@ test("late committed refund response refreshes Business Overview after leaving t
     await confirm(page);
     await expect.poll(() => captured).toBe(true);
     await page
+      .getByRole("navigation", { name: "Doanh nghiệp", exact: true })
       .getByRole("link", { name: "Tổng quan doanh nghiệp", exact: true })
       .click();
     await expect(page.getByTestId("merchant-balance")).toHaveText("10.000 ₫");
