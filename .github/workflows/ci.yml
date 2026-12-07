@@ -117,7 +117,9 @@ jobs:
         run: |
           npx --no-install expo prebuild --platform android --no-install
           cd android
-          ./gradlew --no-daemon :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+          if ! ./gradlew --no-daemon :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64; then
+            ./gradlew --no-daemon --refresh-dependencies --info :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+          fi
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v6
         with:
